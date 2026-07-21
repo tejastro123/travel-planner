@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>GetReady — Trip Planner</title>
+  <meta name="description"
+    content="Plan your perfect trip with GetReady — flights, stays, explore, itinerary, budget, all in one place.">
+  <meta name="theme-color" content="#E8600A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GetReady">
+  <meta name="color-scheme" content="dark light">
+
+  <!-- Font preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pacifico&family=Righteous&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pacifico&family=Righteous&display=swap">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="/css/design-tokens.css?v=12">
+  <link rel="stylesheet" href="/css/layout.css?v=12">
+  <link rel="stylesheet" href="/css/components.css?v=12">
+  <link rel="stylesheet" href="/css/pages.css?v=12">
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then(reg => {
+        console.log('SW registered:', reg.scope);
+      }).catch(err => console.warn('SW registration failed:', err));
+    }
+  </script>
+</head>
+
+<body>
+
+  <!-- Skip to content (accessibility) -->
+  <a href="#pageContent" class="skip-link">Skip to main content</a>
+
+  <!-- ═══ Navbar ═══ -->
+  <nav class="navbar" aria-label="Main navigation">
+    <a class="navbar-brand" href="/" data-nav="/">
+      <span class="brand-icon" aria-hidden="true">✈</span>
+      <div>
+        <span class="brand-text">GetReady</span>
+        <span class="brand-tag">Trip Planner</span>
+      </div>
+    </a>
+
+    <button class="navbar-hamburger" id="hamburgerBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navDrawer">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="navbar-links" role="menubar">
+      <a class="nav-link" data-route="/" href="/" role="menuitem"><span class="icon" aria-hidden="true">🏠</span> Home</a>
+      <a class="nav-link" data-route="/flights" href="/flights" role="menuitem"><span class="icon" aria-hidden="true">✈️</span> Flights</a>
+      <a class="nav-link" data-route="/stays" href="/stays" role="menuitem"><span class="icon" aria-hidden="true">🏨</span> Stays</a>
+      <a class="nav-link" data-route="/explore" href="/explore" role="menuitem"><span class="icon" aria-hidden="true">🗺️</span> Explore</a>
+      <a class="nav-link" data-route="/events" href="/events" role="menuitem"><span class="icon" aria-hidden="true">🎉</span> Events</a>
+      <a class="nav-link" data-route="/itinerary" href="/itinerary" role="menuitem"><span class="icon" aria-hidden="true">📋</span> Itinerary</a>
+      <a class="nav-link" data-route="/budget" href="/budget" role="menuitem"><span class="icon" aria-hidden="true">💰</span> Budget</a>
+      <a class="nav-link" data-route="/more" href="/more" role="menuitem"><span class="icon" aria-hidden="true">🧰</span> More</a>
+    </div>
+
+    <div class="navbar-actions">
+      <div class="widget-pill hidden" id="weatherWidget" aria-live="polite"></div>
+      <div class="widget-pill hidden" id="countdownWidget" aria-live="polite"></div>
+      <button class="btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light theme">☀️ / 🌙</button>
+      <span class="status-dot" id="apiStatusDot" title="API status" role="status" aria-label="API connection status"></span>
+    </div>
+  </nav>
+
+  <!-- ═══ Mobile Nav Drawer ═══ -->
+  <div class="nav-drawer" id="navDrawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <div class="nav-drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="nav-drawer-panel" id="drawerPanel">
+      <div class="nav-drawer-header">
+        <span class="brand-text">GetReady</span>
+        <button class="drawer-close" id="drawerClose" aria-label="Close navigation">&times;</button>
+      </div>
+      <a class="nav-drawer-link" data-route="/" href="/"><span class="icon" aria-hidden="true">🏠</span> Home</a>
+      <a class="nav-drawer-link" data-route="/flights" href="/flights"><span class="icon" aria-hidden="true">✈️</span> Flights</a>
+      <a class="nav-drawer-link" data-route="/stays" href="/stays"><span class="icon" aria-hidden="true">🏨</span> Stays</a>
+      <a class="nav-drawer-link" data-route="/explore" href="/explore"><span class="icon" aria-hidden="true">🗺️</span> Explore</a>
+      <a class="nav-drawer-link" data-route="/events" href="/events"><span class="icon" aria-hidden="true">🎉</span> Events</a>
+      <a class="nav-drawer-link" data-route="/itinerary" href="/itinerary"><span class="icon" aria-hidden="true">📋</span> Itinerary</a>
+      <a class="nav-drawer-link" data-route="/budget" href="/budget"><span class="icon" aria-hidden="true">💰</span> Budget</a>
+      <a class="nav-drawer-link" data-route="/more" href="/more"><span class="icon" aria-hidden="true">🧰</span> More</a>
+      <div style="flex:1;"></div>
+      <div
+        style="padding:var(--sp-4);border-top:1.5px solid var(--border);font-size:12px;color:var(--text-muted);text-align:center;">
+        GetReady Trip Planner
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Page Content ═══ -->
+  <main class="page-shell" id="pageContent" role="main" aria-live="polite">
+    <div class="empty-state" style="padding:80px 0;">
+      <div class="icon" aria-hidden="true">✈️</div>
+      <p>Loading...</p>
+    </div>
+  </main>
+
+  <!-- ═══ Mobile Bottom Nav ═══ -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Mobile navigation">
+    <a class="bottom-nav-item" data-route="/" href="/" aria-label="Home">
+      <span class="bottom-nav-icon" aria-hidden="true">🏠</span>
+      <span class="bottom-nav-label">Home</span>
+    </a>
+    <a class="bottom-nav-item" data-route="/flights" href="/flights" aria-label="Flights">
+      <span class="bottom-nav-icon" aria-hidden="true">✈️</span>
+      <span class="bottom-nav-label">Flights</span>
+    </a>
+    <a class="bottom-nav-item" data-route="/itinerary" href="/itinerary" aria-label="Itinerary">
+      <span class="bottom-nav-icon" aria-hidden="true">📋</span>
+      <span class="bottom-nav-label">Itinerary</span>
+    </a>
+    <a class="bottom-nav-item" data-route="/budget" href="/budget" aria-label="Budget">
+      <span class="bottom-nav-icon" aria-hidden="true">💰</span>
+      <span class="bottom-nav-label">Budget</span>
+    </a>
+    <button class="bottom-nav-item bottom-nav-more" id="bottomNavMore" aria-label="More pages" aria-expanded="false" aria-controls="bottomMoreDrawer">
+      <span class="bottom-nav-icon" aria-hidden="true">⋯</span>
+      <span class="bottom-nav-label">More</span>
+    </button>
+  </nav>
+
+  <!-- Toast container (live region for screen readers) -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Leaflet + App -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/js/app.js?v=12"></script>
+  <script type="module">
+    import { initApp } from "/js/app.js?v=12";
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+
+</html>

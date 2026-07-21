@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GetReady — Shared Trip</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GetReady — Shared Trip Itinerary">
+  <meta property="og:description" content="View this shared trip itinerary from GetReady Trip Planner. Day-by-day plans, bookings, budget, and map.">
+  <meta property="og:url" content="">
+  <meta property="og:site_name" content="GetReady Trip Planner">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GetReady — Shared Trip Itinerary">
+  <meta name="twitter:description" content="View this shared trip itinerary from GetReady Trip Planner.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="/css/design-tokens.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <style>
+    /* Read-only overrides for sharing experience */
+    body {
+      padding-bottom: 40px;
+    }
+
+    .share-header {
+      background: var(--navy-2);
+      border-bottom: 1px solid var(--line);
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .share-title h1 {
+      font-size: 28px;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .share-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--slate);
+    }
+
+    .btn-action-print {
+      background: var(--teal);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-action-print:hover {
+      background: #12655f;
+    }
+
+    .share-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .section-card {
+      background: var(--navy-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .section-card h2 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      color: var(--amber);
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .share-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .day-block {
+      margin-bottom: 24px;
+    }
+
+    .day-block h3 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      color: var(--amber);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .share-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--navy);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--teal);
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .share-item .tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-right: 8px;
+    }
+
+    .share-item .cost {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--slate);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="share-header">
+    <div class="share-title">
+      <h1 id="tripName">Trip Itinerary</h1>
+      <div class="share-meta" id="tripDetails">Loading shared trip details...</div>
+    </div>
+    <div>
+      <button class="btn-action-print" onclick="window.print()">🖨️ Export PDF / Print</button>
+    </div>
+  </header>
+
+  <div class="share-container">
+
+    <!-- Flight and Stays Summary -->
+    <div class="section-card">
+      <h2>Booked Selections</h2>
+      <div class="budget-summary" style="margin-bottom:0;" id="selectionsSummary">
+        <!-- dynamically populated -->
+      </div>
+    </div>
+
+    <!-- Itinerary and Map Grid -->
+    <div class="share-grid">
+      <!-- Day list -->
+      <div class="section-card">
+        <h2>Day-by-Day Plan</h2>
+        <div id="daysContainer">
+          <!-- days will populate here -->
+        </div>
+      </div>
+
+      <!-- Leaflet Map -->
+      <div class="map-wrapper" style="height: 520px;">
+        <div id="shareMap" class="map-container"></div>
+      </div>
+    </div>
+
+    <!-- Budget Breakdown -->
+    <div class="section-card">
+      <h2>Estimated Cost Rollup</h2>
+      <div id="budgetRollup">
+        <!-- budget breakdown -->
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="board-footer">
+    <p>Shared via GetReady Trip Planner &bull; Read-only Board</p>
+  </footer>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    let map = null;
+    let markers = [];
+    let polyline = null;
+
+    function money(n) {
+      if (n === null || n === undefined || isNaN(n)) return "—";
+      return "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    }
+
+    function initMap() {
+      map = L.map('shareMap').setView([1.352, 103.819], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+    }
+
+    async function loadSharedTrip() {
+      const shareId = window.location.pathname.split("/").pop();
+      try {
+        const res = await fetch(`/api/trips/share/${shareId}`);
+        if (!res.ok) throw new Error("Could not find shared trip.");
+        const data = await res.json();
+
+        renderTrip(data.name, data.trip_data);
+      } catch (err) {
+        document.querySelector(".share-container").innerHTML = `<div class="error-banner">${err.message}</div>`;
+      }
+    }
+
+    function renderTrip(name, data) {
+      document.getElementById("tripName").textContent = name;
+
+      // Update OG meta tags with trip-specific data
+      const trip = data.trip || {};
+      const dest = trip.destName || "Trip";
+      const route = trip.fromCode && trip.toCode ? ` (${trip.fromCode} → ${trip.toCode})` : "";
+      const title = `${name} — GetReady`;
+      const desc = `${dest}${route} · ${trip.departDate || "TBD"} to ${trip.returnDate || "TBD"} · ${trip.travelers || 1} traveler${(trip.travelers || 1) > 1 ? "s" : ""}`;
+      document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
+      document.querySelector('meta[property="og:description"]')?.setAttribute("content", desc);
+      document.querySelector('meta[property="og:url"]')?.setAttribute("content", window.location.href);
+      document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", title);
+      document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", desc);
+
+      const flight = data.selectedFlight;
+      const hotel = data.selectedHotel;
+      const itinerary = data.itinerary || {};
+
+      // Header details
+      document.getElementById("tripDetails").textContent = `Destination: ${trip.destName || '—'} | Route: ${trip.fromCode || '—'} → ${trip.toCode || '—'} | Travelers: ${trip.travelers || 1} | Vibe: ${trip.vibe || 'relaxed'}`;
+
+      // Bookings summary cards
+      const selectSummary = document.getElementById("selectionsSummary");
+      selectSummary.innerHTML = `
+      <div class="budget-card">
+        <div class="label">Flight Booking</div>
+        <div class="value" style="font-size:14px; margin-top:8px;">${flight ? flight.title : 'No flight selected'}</div>
+        <div class="label" style="margin-top:6px; color:var(--teal); font-weight:600;">${flight ? money(flight.price) + ' / traveler' : ''}</div>
+      </div>
+      <div class="budget-card">
+        <div class="label">Hotel Stay</div>
+        <div class="value" style="font-size:14px; margin-top:8px;">${hotel ? hotel.title : 'No hotel selected'}</div>
+        <div class="label" style="margin-top:6px; color:var(--teal); font-weight:600;">${hotel ? money(hotel.pricePerNight) + ' / night' : ''}</div>
+      </div>
+    `;
+
+      // Render daily itinerary lists
+      const container = document.getElementById("daysContainer");
+      container.innerHTML = "";
+
+      const days = Object.keys(itinerary).sort();
+      if (!days.length) {
+        container.innerHTML = `<p class="empty">No itinerary days built.</p>`;
+      }
+
+      const latlngs = [];
+
+      days.forEach((day, index) => {
+        const items = itinerary[day] || [];
+        const dayBlock = document.createElement("div");
+        dayBlock.className = "day-block";
+
+        const dayHeader = document.createElement("h3");
+        dayHeader.textContent = `Day ${index + 1} — ${day}`;
+        dayBlock.appendChild(dayHeader);
+
+        if (!items.length) {
+          dayBlock.appendChild(document.createRange().createContextualFragment(`<p class="empty" style="padding:10px 0; text-align:left;">Rest day / Open schedule</p>`));
+        } else {
+          items.forEach((item, idx) => {
+            const itemEl = document.createElement("div");
+            itemEl.className = "share-item";
+            itemEl.innerHTML = `
+            <div>
+              <span class="tag">${item.tag}</span>
+              <strong>${item.title}</strong>
+            </div>
+            <div class="cost">${item.cost ? money(item.cost) : '—'}</div>
+          `;
+            dayBlock.appendChild(itemEl);
+
+            // Plot coordinates if they exist
+            if (item.lat && item.lng) {
+              const pt = [item.lat, item.lng];
+              latlngs.push(pt);
+
+              const marker = L.marker(pt).addTo(map);
+              marker.bindPopup(`<strong>Stop: ${item.title}</strong><br><small>${item.tag}</small>`);
+              markers.push(marker);
+            }
+          });
+        }
+        container.appendChild(dayBlock);
+      });
+
+      // Handle polyline routing and map fitting
+      if (latlngs.length) {
+        map.fitBounds(latlngs, { padding: [50, 50] });
+        if (latlngs.length > 1) {
+          polyline = L.polyline(latlngs, { color: '#167d76', weight: 4, opacity: 0.85 }).addTo(map);
+        }
+      }
+
+      // Budget rollup section
+      const nights = days.length > 1 ? days.length - 1 : 1;
+      const travelers = trip.travelers || 1;
+      const flightTotal = flight ? flight.price * travelers : 0;
+      const hotelTotal = hotel ? hotel.pricePerNight * nights : 0;
+      let itinTotal = 0;
+      Object.values(itinerary).forEach(items => items.forEach(it => { itinTotal += Number(it.cost) || 0; }));
+
+      const grandTotal = flightTotal + hotelTotal + itinTotal;
+
+      const rollup = document.getElementById("budgetRollup");
+      rollup.innerHTML = `
+      <div class="budget-summary">
+        <div class="budget-card">
+          <div class="label">Flight Total</div>
+          <div class="value">${money(flightTotal)}</div>
+        </div>
+        <div class="budget-card">
+          <div class="label">Hotels Total</div>
+          <div class="value">${money(hotelTotal)}</div>
+        </div>
+        <div class="budget-card">
+          <div class="label">Itinerary Items</div>
+          <div class="value">${money(itinTotal)}</div>
+        </div>
+        <div class="budget-card total">
+          <div class="label">Trip Total</div>
+          <div class="value">${money(grandTotal)}</div>
+        </div>
+      </div>
+    `;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initMap();
+      loadSharedTrip();
+
+      // Invalidate map size shortly after loading in case of hidden container rendering issues
+      setTimeout(() => {
+        if (map) map.invalidateSize();
+      }, 500);
+    });
+  </script>
+</body>
+
+</html>
