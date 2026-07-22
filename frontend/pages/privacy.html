@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — GetReady</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Righteous&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --orange: #E8600A;
+      --dark: #2E2620;
+      --dark-2: #342C24;
+      --dark-3: #3E362E;
+      --cream: #F0E8DC;
+      --cream-dim: #B8A898;
+      --cream-muted: #7A6A58;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Skip to content */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--orange);
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius);
+      z-index: 9999;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* NAV */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      transition: box-shadow 0.3s, background 0.3s;
+      background: transparent;
+    }
+    .nav.scrolled {
+      background: rgba(240, 232, 220, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 24px rgba(46, 38, 32, 0.1);
+    }
+    .nav-logo {
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+      color: var(--dark);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .nav-logo span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      background: var(--orange);
+      border-radius: var(--radius);
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .nav-links a {
+      color: var(--dark);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--orange); }
+    .nav-login {
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      transition: background 0.2s ease;
+    }
+    .nav-login:hover { background: rgba(240,232,220,0.08); }
+    .nav-register {
+      background: rgba(240,232,220,0.08);
+      border: 1px solid rgba(240,232,220,0.12);
+      color: var(--cream) !important;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-weight: 500;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-register:hover {
+      background: rgba(240,232,220,0.12);
+      border-color: rgba(240,232,220,0.2);
+    }
+    .nav-cta {
+      background: var(--orange) !important;
+      color: #fff !important;
+      padding: 0.6rem 1.4rem;
+      border-radius: var(--radius);
+      font-weight: 600 !important;
+      transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(232, 96, 10, 0.35);
+    }
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--dark);
+      padding: 0.4rem;
+    }
+
+    /* HERO */
+    .privacy-hero {
+      padding: 10rem 2rem 4rem;
+      text-align: center;
+      background: linear-gradient(180deg, var(--cream) 0%, var(--dark) 100%);
+    }
+    .privacy-hero h1 {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+    .privacy-hero .last-updated {
+      color: var(--cream-dim);
+      font-size: 0.95rem;
+    }
+
+    /* LAYOUT */
+    .privacy-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 2rem 6rem;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 4rem;
+    }
+
+    /* TABLE OF CONTENTS */
+    .toc {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+    .toc h2 {
+      font-family: 'Righteous', cursive;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cream-muted);
+      margin-bottom: 1rem;
+    }
+    .toc ol {
+      list-style: none;
+      counter-reset: toc-counter;
+    }
+    .toc li {
+      counter-increment: toc-counter;
+      margin-bottom: 0.5rem;
+    }
+    .toc li a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--cream-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.35rem 0;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .toc li a::before {
+      content: counter(toc-counter, decimal-leading-zero);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--cream-dim);
+      min-width: 1.5rem;
+      transition: color 0.2s;
+    }
+    .toc li a:hover { color: var(--orange); transform: translateX(4px); }
+    .toc li a:hover::before { color: var(--orange); }
+
+    /* CONTENT */
+    .privacy-content { max-width: 720px; }
+    .privacy-section {
+      margin-bottom: 3rem;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .privacy-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .privacy-section h2 {
+      font-family: 'Righteous', cursive;
+      font-size: 1.5rem;
+      color: var(--dark);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid rgba(232, 96, 10, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .privacy-section h2 .section-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      background: rgba(232, 96, 10, 0.1);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .privacy-section p {
+      margin-bottom: 1rem;
+      color: var(--dark-3);
+      line-height: 1.75;
+    }
+    .privacy-section ul {
+      margin: 0.75rem 0 1rem 1.5rem;
+      color: var(--dark-3);
+      line-height: 1.75;
+    }
+    .privacy-section li {
+      margin-bottom: 0.4rem;
+    }
+    .privacy-section strong {
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    /* FOOTER */
+    .footer {
+      background: var(--dark);
+      color: var(--cream-dim);
+      padding: 4rem 2rem 2rem;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(240, 232, 220, 0.1);
+    }
+    .footer-brand p {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--cream-muted);
+    }
+    .footer-brand .nav-logo { color: var(--cream); }
+    .footer-col h4 {
+      font-family: 'Righteous', cursive;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cream);
+      margin-bottom: 1rem;
+    }
+    .footer-col a {
+      display: block;
+      color: var(--cream-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.3rem 0;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--orange); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .footer-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+      .privacy-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .toc {
+        position: static;
+        margin-bottom: 1rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .nav-links {
+        position: fixed;
+        top: 0; right: 0;
+        width: 280px; height: 100vh;
+        flex-direction: column;
+        background: var(--cream);
+        padding: 5rem 2rem 2rem;
+        gap: 1.5rem;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+        z-index: 999;
+      }
+      .nav-links.open { transform: translateX(0); }
+      .nav-mobile-btn { display: block; z-index: 1001; }
+      .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+      .privacy-hero { padding: 8rem 1.5rem 3rem; }
+      .privacy-layout { padding: 3rem 1.5rem 4rem; }
+    }
+
+    /* REDUCED MOTION */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+      .privacy-section { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- NAV -->
+  <nav class="nav" id="navbar" aria-label="Main navigation">
+    <a href="/landing" class="nav-logo"><span aria-hidden="true">&#9992;</span> GetReady</a>
+    <div class="nav-links" id="navLinks">
+      <a href="/landing#features">Features</a>
+      <a href="/landing#how-it-works">How It Works</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/login" class="nav-login">Log In</a>
+      <a href="/register" class="nav-register">Sign Up</a>
+      <a href="/home" class="nav-cta">Launch App</a>
+    </div>
+    <button class="nav-mobile-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section class="privacy-hero">
+      <h1>Privacy Policy</h1>
+      <p class="last-updated">Last updated: July 22, 2026</p>
+    </section>
+
+    <!-- LAYOUT -->
+    <div class="privacy-layout">
+
+      <!-- TABLE OF CONTENTS -->
+      <aside class="toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#information-collect">Information We Collect</a></li>
+          <li><a href="#information-use">How We Use Your Information</a></li>
+          <li><a href="#information-sharing">Information Sharing</a></li>
+          <li><a href="#cookies-tracking">Cookies &amp; Tracking</a></li>
+          <li><a href="#data-security">Data Security</a></li>
+          <li><a href="#your-rights">Your Rights</a></li>
+          <li><a href="#childrens-privacy">Children's Privacy</a></li>
+          <li><a href="#policy-changes">Changes to This Policy</a></li>
+          <li><a href="#contact-us">Contact Us</a></li>
+        </ol>
+      </aside>
+
+      <!-- CONTENT -->
+      <div class="privacy-content">
+
+        <section class="privacy-section" id="information-collect">
+          <h2><span class="section-icon" aria-hidden="true">&#128202;</span> Information We Collect</h2>
+          <p>We collect information to provide and improve the GetReady travel planning experience. The types of data we gather fall into three primary categories: information you provide directly, information collected automatically, and information from third-party sources.</p>
+          <p>When you create an account, we collect your <strong>name, email address</strong>, and optional profile photo. If you subscribe to a paid plan, we collect <strong>billing information</strong> including your name, address, and payment method details. All payment processing is handled by Stripe; we never store full credit card numbers on our servers.</p>
+          <p>As you use GetReady, we collect <strong>trip data</strong> you generate — including destinations, itineraries, saved places, preferences, notes, and dates. We also collect <strong>usage analytics</strong> such as pages viewed, features used, session duration, device type, browser, and approximate location derived from your IP address. This data is collected via our own analytics and helps us understand how travelers interact with the platform.</p>
+          <p>We do not collect biometric data, precise real-time location tracking, or any information from your contacts. All data collection is transparent, and you can review what we have stored at any time from your account settings.</p>
+        </section>
+
+        <section class="privacy-section" id="information-use">
+          <h2><span class="section-icon" aria-hidden="true">&#9881;</span> How We Use Your Information</h2>
+          <p>Your information serves several core purposes. First and foremost, we use it to <strong>provide, maintain, and improve</strong> the GetReady service — from generating personalized itineraries to storing your saved trips and preferences.</p>
+          <p>We use your trip data and preferences to power GetReady's <strong>AI travel recommendations</strong>. The more context you provide, the more tailored and useful our suggestions become. Your data is used only to serve your account and is never used to train general-purpose external AI models.</p>
+          <p>We send <strong>service-related communications</strong> (account confirmations, security alerts, billing notices) and, with your consent, <strong>marketing emails</strong> about new features, deals, and travel tips. You can opt out of marketing communications at any time through your account settings or by clicking the unsubscribe link in any email.</p>
+          <p>Finally, we use aggregated and anonymized data to <strong>analyze usage patterns</strong>, diagnose technical problems, and improve the reliability and performance of our platform across all users.</p>
+        </section>
+
+        <section class="privacy-section" id="information-sharing">
+          <h2><span class="section-icon" aria-hidden="true">&#128101;</span> Information Sharing</h2>
+          <p>GetReady does <strong>not sell, rent, or trade</strong> your personal information to third parties. Period. Your data is yours, and we operate a strict data minimization policy.</p>
+          <p>We share information only with <strong>trusted service providers</strong> who perform essential functions on our behalf. These include our cloud hosting provider (data storage and infrastructure), Stripe (payment processing), and analytics tools (usage insights). Each provider is bound by contractual obligations to protect your data and is prohibited from using it for any purpose beyond the services they provide to GetReady.</p>
+          <p>We may disclose information if required by law, such as in response to a valid subpoena, court order, or government request. We will notify you of any such disclosure unless legally prohibited from doing so.</p>
+          <p>In the event of a <strong>merger, acquisition, or sale of assets</strong>, your data may be transferred as part of that transaction. We will notify you before your data becomes subject to a different privacy policy, and we will ensure the same level of protection continues.</p>
+        </section>
+
+        <section class="privacy-section" id="cookies-tracking">
+          <h2><span class="section-icon" aria-hidden="true">&#127850;</span> Cookies &amp; Tracking</h2>
+          <p>GetReady uses a <strong>minimal cookie footprint</strong>. We set only essential cookies required for the site to function correctly — these include your session cookie, authentication token, and preference settings (such as dark mode or language). These cookies are strictly necessary and cannot be disabled without breaking core functionality.</p>
+          <p>We do <strong>not use third-party advertising trackers</strong>, retargeting pixels, or cross-site tracking cookies. There is no Google Analytics, Facebook Pixel, or similar advertising SDK embedded in our pages.</p>
+          <p>For analytics, we use a privacy-focused, first-party analytics solution that processes data in aggregate. It does not set persistent cookies on your device, does not track you across websites, and operates in full compliance with GDPR and CCPA requirements.</p>
+          <p>You can manage cookie preferences through your browser settings. Note that disabling essential cookies may prevent you from logging in or using certain features of GetReady.</p>
+        </section>
+
+        <section class="privacy-section" id="data-security">
+          <h2><span class="section-icon" aria-hidden="true">&#128274;</span> Data Security</h2>
+          <p>We take the security of your data seriously. All data transmitted between your device and GetReady's servers is encrypted using <strong>TLS 1.3</strong> (the latest transport layer security protocol). Data at rest is encrypted using <strong>AES-256</strong> encryption, and encryption keys are managed through a secure key management service with regular rotation.</p>
+          <p>We conduct <strong>regular security audits</strong> and penetration testing to identify and address vulnerabilities. Our infrastructure follows a defense-in-depth model with firewalls, intrusion detection systems, and automated threat monitoring. Access to production systems is limited to authorized personnel and requires multi-factor authentication.</p>
+          <p>While no system is 100% secure, we have invested significant resources in building a robust security posture. In the unlikely event of a data breach that affects your personal information, we will notify you promptly and provide clear guidance on recommended actions, consistent with applicable law.</p>
+        </section>
+
+        <section class="privacy-section" id="your-rights">
+          <h2><span class="section-icon" aria-hidden="true">&#9989;</span> Your Rights</h2>
+          <p>You have meaningful control over your personal data. At any time, you can <strong>access, correct, or delete</strong> your account information directly from your GetReady account settings. No forms or support tickets required.</p>
+          <p>You have the right to <strong>export all your data</strong> as a portable JSON file. This includes your profile, trip history, saved places, and preferences. The export is available instantly from your settings page and is provided free of charge.</p>
+          <p>If you are located in the European Economic Area, the United Kingdom, or California, you have additional rights under GDPR, UK GDPR, and CCPA respectively. These include the right to restrict processing, object to automated decision-making, and opt out of the sale of personal information (which GetReady does not engage in). We respond to all rights requests within 30 days.</p>
+          <p>To exercise any of these rights, or if you have questions about your data, contact us at <strong>privacy@getready.app</strong>. We will never discriminate against you for exercising your privacy rights.</p>
+        </section>
+
+        <section class="privacy-section" id="childrens-privacy">
+          <h2><span class="section-icon" aria-hidden="true">&#128103;</span> Children's Privacy</h2>
+          <p>GetReady is not intended for use by children under the age of <strong>16</strong>. We do not knowingly collect personal information from children. If we become aware that a child under 16 has provided us with personal data, we will take immediate steps to delete that information.</p>
+          <p>If you are a parent or guardian and believe your child has provided personal data to GetReady, please contact us at <strong>privacy@getready.app</strong>. We will investigate and promptly remove any such information from our systems.</p>
+        </section>
+
+        <section class="privacy-section" id="policy-changes">
+          <h2><span class="section-icon" aria-hidden="true">&#128196;</span> Changes to This Policy</h2>
+          <p>We may update this privacy policy from time to time to reflect changes in our practices, technology, legal requirements, or other factors. When we make material changes, we will update the "Last updated" date at the top of this page and, where appropriate, notify you via email or an in-app banner.</p>
+          <p>We encourage you to review this policy periodically. Your continued use of GetReady after any changes constitutes acceptance of the updated policy. If you do not agree with a change, you may delete your account at any time.</p>
+          <p>All prior versions of this policy are archived and available upon request. We maintain a complete version history to ensure transparency.</p>
+        </section>
+
+        <section class="privacy-section" id="contact-us">
+          <h2><span class="section-icon" aria-hidden="true">&#9993;</span> Contact Us</h2>
+          <p>If you have any questions, concerns, or requests regarding this privacy policy or our data practices, we'd like to hear from you. Reach out to our privacy team at:</p>
+          <p><strong>Email:</strong> privacy@getready.app<br />
+          <strong>Response time:</strong> Within 2 business days</p>
+          <p>You can also reach us by mail at our registered address. For general support inquiries, please use <strong>support@getready.app</strong> instead.</p>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="/landing" class="nav-logo"><span aria-hidden="true">&#9992;</span> GetReady</a>
+        <p>Your AI-powered travel companion. Plan smarter, travel better, explore further.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="/landing#features">Features</a>
+        <a href="/landing#how-it-works">How It Works</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/changelog">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/careers">Careers</a>
+        <a href="/press">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="/help">Help Center</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 GetReady Trip Planner. All rights reserved.</span>
+      <span>Made with <span aria-hidden="true">&#9992;&#65039;</span> for travelers everywhere</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ── Mobile menu toggle ── */
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+
+      menuBtn.addEventListener('click', function () {
+        const isOpen = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(isOpen));
+        menuBtn.textContent = isOpen ? '\u2715' : '\u2630';
+      });
+
+      document.addEventListener('click', function (e) {
+        if (navLinks.classList.contains('open') && !navLinks.contains(e.target) && e.target !== menuBtn) {
+          navLinks.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.textContent = '\u2630';
+        }
+      });
+
+      /* ── Navbar scroll shadow ── */
+      var navbar = document.getElementById('navbar');
+      var scrollThreshold = 40;
+      var ticking = false;
+
+      function onScroll() {
+        if (!ticking) {
+          window.requestAnimationFrame(function () {
+            if (window.scrollY > scrollThreshold) {
+              navbar.classList.add('scrolled');
+            } else {
+              navbar.classList.remove('scrolled');
+            }
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      /* ── Smooth scroll for TOC links ── */
+      document.querySelectorAll('.toc a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          var targetId = this.getAttribute('href').slice(1);
+          var target = document.getElementById(targetId);
+          if (target) {
+            e.preventDefault();
+            var offset = 80;
+            var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+            window.scrollTo({ top: top, behavior: 'smooth' });
+
+            if (navLinks.classList.contains('open')) {
+              navLinks.classList.remove('open');
+              menuBtn.setAttribute('aria-expanded', 'false');
+              menuBtn.textContent = '\u2630';
+            }
+          }
+        });
+      });
+
+      /* ── IntersectionObserver fade-up ── */
+      var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var sections = document.querySelectorAll('.privacy-section');
+
+      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        sections.forEach(function (s) { observer.observe(s); });
+      } else {
+        sections.forEach(function (s) { s.classList.add('visible'); });
+      }
+    })();
+  </script>
+
+</body>
+</html>

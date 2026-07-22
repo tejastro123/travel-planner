@@ -16,24 +16,24 @@ export async function init(container) {
     <div class="section" style="margin-bottom:var(--sp-6);">
       <h2 style="font-family:var(--font-display);font-size:20px;margin-bottom:var(--sp-4);color:var(--burnt-sienna-light);">Advanced Features</h2>
       <div class="grid-auto" id="advancedFeaturesGrid">
-        <a class="feature-card" data-nav="/trips"><span class="feature-icon">🗂️</span><h3>My Trips</h3><p>Manage all your trips in one place</p></a>
-        <a class="feature-card" data-nav="/stats"><span class="feature-icon">📊</span><h3>Travel Stats</h3><p>Your personal travel dashboard</p></a>
-        <a class="feature-card" data-nav="/packing"><span class="feature-icon">🧳</span><h3>Smart Packing</h3><p>Weather-aware, activity-optimized lists</p></a>
-        <a class="feature-card" data-nav="/emergency"><span class="feature-icon">🚨</span><h3>Emergency Info</h3><p>Quick access to essential contacts</p></a>
-        <a class="feature-card" data-nav="/timezone"><span class="feature-icon">🕐</span><h3>Timezone Clock</h3><p>Live destination time & jet lag tips</p></a>
-        <a class="feature-card" data-nav="/places"><span class="feature-icon">📍</span><h3>Saved Places</h3><p>Your travel wishlist & bookmarked spots</p></a>
-        <a class="feature-card" data-nav="/documents"><span class="feature-icon">📄</span><h3>Document Vault</h3><p>Store boarding passes & confirmations</p></a>
-        <a class="feature-card" data-nav="/calendar"><span class="feature-icon">📅</span><h3>Calendar Export</h3><p>Export itinerary to any calendar app</p></a>
-        <a class="feature-card" data-nav="/trip-map"><span class="feature-icon">🗺️</span><h3>Trip Map</h3><p>Interactive map with all your places</p></a>
-        <a class="feature-card" data-nav="/photos"><span class="feature-icon">📷</span><h3>Photo Journal</h3><p>Capture & organize trip memories</p></a>
-        <a class="feature-card" data-nav="/print"><span class="feature-icon">🖨️</span><h3>Print Itinerary</h3><p>Clean printable view of your trip</p></a>
-        <a class="feature-card" data-nav="/currency"><span class="feature-icon">💱</span><h3>Currency Converter</h3><p>Real-time exchange rates</p></a>
-        <a class="feature-card" data-nav="/checkin"><span class="feature-icon">🎫</span><h3>Airline Check-in</h3><p>Quick links to airline check-in</p></a>
-        <a class="feature-card" data-nav="/loyalty"><span class="feature-icon">⭐</span><h3>Loyalty Points</h3><p>Track miles & hotel points</p></a>
-        <a class="feature-card" data-nav="/compare"><span class="feature-icon">⚖️</span><h3>Trip Comparison</h3><p>Compare two destinations</p></a>
-        <a class="feature-card" data-nav="/weather-history"><span class="feature-icon">📊</span><h3>Weather History</h3><p>Past weather for packing</p></a>
-        <a class="feature-card" data-nav="/crowds"><span class="feature-icon">👥</span><h3>Crowd Levels</h3><p>Best times to visit attractions</p></a>
-        <a class="feature-card" data-nav="/travel-freq"><span class="feature-icon">📈</span><h3>Travel Stats</h3><p>Your travel frequency & patterns</p></a>
+        <a class="feature-card" data-nav="/home/trips"><span class="feature-icon">🗂️</span><h3>My Trips</h3><p>Manage all your trips in one place</p></a>
+        <a class="feature-card" data-nav="/home/stats"><span class="feature-icon">📊</span><h3>Travel Stats</h3><p>Your personal travel dashboard</p></a>
+        <a class="feature-card" data-nav="/home/packing"><span class="feature-icon">🧳</span><h3>Smart Packing</h3><p>Weather-aware, activity-optimized lists</p></a>
+        <a class="feature-card" data-nav="/home/emergency"><span class="feature-icon">🚨</span><h3>Emergency Info</h3><p>Quick access to essential contacts</p></a>
+        <a class="feature-card" data-nav="/home/timezone"><span class="feature-icon">🕐</span><h3>Timezone Clock</h3><p>Live destination time & jet lag tips</p></a>
+        <a class="feature-card" data-nav="/home/places"><span class="feature-icon">📍</span><h3>Saved Places</h3><p>Your travel wishlist & bookmarked spots</p></a>
+        <a class="feature-card" data-nav="/home/documents"><span class="feature-icon">📄</span><h3>Document Vault</h3><p>Store boarding passes & confirmations</p></a>
+        <a class="feature-card" data-nav="/home/calendar"><span class="feature-icon">📅</span><h3>Calendar Export</h3><p>Export itinerary to any calendar app</p></a>
+        <a class="feature-card" data-nav="/home/trip-map"><span class="feature-icon">🗺️</span><h3>Trip Map</h3><p>Interactive map with all your places</p></a>
+        <a class="feature-card" data-nav="/home/photos"><span class="feature-icon">📷</span><h3>Photo Journal</h3><p>Capture & organize trip memories</p></a>
+        <a class="feature-card" data-nav="/home/print"><span class="feature-icon">🖨️</span><h3>Print Itinerary</h3><p>Clean printable view of your trip</p></a>
+        <a class="feature-card" data-nav="/home/currency"><span class="feature-icon">💱</span><h3>Currency Converter</h3><p>Real-time exchange rates</p></a>
+        <a class="feature-card" data-nav="/home/checkin"><span class="feature-icon">🎫</span><h3>Airline Check-in</h3><p>Quick links to airline check-in</p></a>
+        <a class="feature-card" data-nav="/home/loyalty"><span class="feature-icon">⭐</span><h3>Loyalty Points</h3><p>Track miles & hotel points</p></a>
+        <a class="feature-card" data-nav="/home/compare"><span class="feature-icon">⚖️</span><h3>Trip Comparison</h3><p>Compare two destinations</p></a>
+        <a class="feature-card" data-nav="/home/weather-history"><span class="feature-icon">📊</span><h3>Weather History</h3><p>Past weather for packing</p></a>
+        <a class="feature-card" data-nav="/home/crowds"><span class="feature-icon">👥</span><h3>Crowd Levels</h3><p>Best times to visit attractions</p></a>
+        <a class="feature-card" data-nav="/home/travel-freq"><span class="feature-icon">📈</span><h3>Travel Stats</h3><p>Your travel frequency & patterns</p></a>
         <a class="feature-card" id="templateCard" style="cursor:pointer;"><span class="feature-icon">📋</span><h3>Trip Templates</h3><p>Weekend, Business & Family presets</p></a>
       </div>
     </div>

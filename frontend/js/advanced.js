@@ -10,6 +10,10 @@ import { enableDragDrop } from "./polish.js";
 /* ─────────────────────────────────────────────────────────────────────
    1. MULTI-TRIP MANAGER
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the multi-trip manager page with CRUD operations.
+ * @param {Element} container - Page container element
+ */
 export function renderMultiTripManager(container) {
   const trips = state.savedTrips || [];
   const currentId = state.activeTripId || null;
@@ -87,6 +91,10 @@ export function renderMultiTripManager(container) {
   });
 }
 
+/**
+ * Load a saved trip into the current state.
+ * @param {string} tripId - Trip ID
+ */
 function loadTrip(tripId) {
   const trip = (state.savedTrips || []).find(t => t.id === tripId);
   if (!trip) return;
@@ -102,6 +110,9 @@ function loadTrip(tripId) {
   showToast("Trip loaded!", "success");
 }
 
+/**
+ * Create a new empty trip and save to state.
+ */
 function createNewTrip() {
   const name = prompt("Trip name:", "My Trip");
   if (!name) return;
@@ -124,6 +135,10 @@ function createNewTrip() {
   showToast("Trip created! Fill in the details on the home page.", "success");
 }
 
+/**
+ * Duplicate a saved trip with a new ID.
+ * @param {string} tripId - Trip ID to duplicate
+ */
 function duplicateTrip(tripId) {
   const trip = (state.savedTrips || []).find(t => t.id === tripId);
   if (!trip) return;
@@ -138,6 +153,10 @@ function duplicateTrip(tripId) {
   showToast("Trip duplicated!");
 }
 
+/**
+ * Delete a saved trip after confirmation.
+ * @param {string} tripId - Trip ID to delete
+ */
 function deleteTrip(tripId) {
   if (!confirm("Delete this trip? This cannot be undone.")) return;
   state.savedTrips = (state.savedTrips || []).filter(t => t.id !== tripId);
@@ -150,6 +169,10 @@ function deleteTrip(tripId) {
 /* ─────────────────────────────────────────────────────────────────────
    2. TRAVEL STATS DASHBOARD
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the travel stats dashboard with charts and metrics.
+ * @param {Element} container - Page container element
+ */
 export function renderTravelStats(container) {
   const trips = state.savedTrips || [];
   const completedTrips = trips.filter(t => {
@@ -277,6 +300,10 @@ export function renderTravelStats(container) {
 /* ─────────────────────────────────────────────────────────────────────
    3. SMART PACKING AI
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the smart packing page with AI-generated suggestions.
+ * @param {Element} container - Page container element
+ */
 export function renderSmartPacking(container) {
   const dest = state.trip.destName || "";
   const vibe = state.trip.vibe || "relaxed";
@@ -379,6 +406,13 @@ export function renderSmartPacking(container) {
   });
 }
 
+/**
+ * Generate smart packing suggestions based on destination, vibe, and trip length.
+ * @param {string} dest - Destination name
+ * @param {string} vibe - Trip vibe (relaxed|active|foodie|cultural)
+ * @param {number} days - Number of trip days
+ * @returns {Array<{name: string, category: string, packed: boolean, confidence: number}>}
+ */
 function generateSmartPacking(dest, vibe, days) {
   const base = [
     { name: "Passport", category: "Documents", confidence: 100 },
@@ -440,6 +474,10 @@ function generateSmartPacking(dest, vibe, days) {
   return allItems.map(item => ({ ...item, packed: false }));
 }
 
+/**
+ * Update the packing progress bar and counters.
+ * @param {Array<{name: string, packed: boolean}>} suggestions - Packing items list
+ */
 function updatePackProgress(suggestions) {
   const total = suggestions.length;
   const packed = suggestions.filter(i => i.packed).length;
@@ -458,6 +496,10 @@ function updatePackProgress(suggestions) {
 /* ─────────────────────────────────────────────────────────────────────
    4. EMERGENCY QUICK ACCESS
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the emergency quick access page with local emergency contacts.
+ * @param {Element} container - Page container element
+ */
 export function renderEmergencyPanel(container) {
   const dest = (state.trip.destName || "").toLowerCase();
 
@@ -567,6 +609,11 @@ export function renderEmergencyPanel(container) {
 /* ─────────────────────────────────────────────────────────────────────
    5. TIMEZONE CLOCK
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the timezone clock page with live time display and jet lag tips.
+ * @param {Element} container - Page container element
+ * @returns {Function} - Cleanup function that clears the clock interval
+ */
 export function renderTimezoneClock(container) {
   const dest = state.trip.destName || "";
   const departDate = state.trip.departDate;
@@ -686,6 +733,10 @@ export function renderTimezoneClock(container) {
 /* ─────────────────────────────────────────────────────────────────────
    6. SAVED PLACES / WISHLIST
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the saved places / wishlist page with search and category filters.
+ * @param {Element} container - Page container element
+ */
 export function renderSavedPlaces(container) {
   if (!state.savedPlaces) state.savedPlaces = [];
 
@@ -771,6 +822,14 @@ export function renderSavedPlaces(container) {
   renderPlaces();
 }
 
+/**
+ * Add a place to the saved places list.
+ * @param {string} name - Place name
+ * @param {string} [category="Other"] - Place category
+ * @param {number|null} [rating=null] - Rating value
+ * @param {string} [notes=""] - Notes
+ * @param {string} [destination=""] - Destination city
+ */
 export function addSavedPlace(name, category = "Other", rating = null, notes = "", destination = "") {
   if (!state.savedPlaces) state.savedPlaces = [];
   state.savedPlaces.push({ name, category, rating, notes, destination, addedAt: new Date().toISOString() });
@@ -782,6 +841,10 @@ export function addSavedPlace(name, category = "Other", rating = null, notes = "
 /* ─────────────────────────────────────────────────────────────────────
    7. DOCUMENT VAULT
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the document vault page with add, upload, and delete functionality.
+ * @param {Element} container - Page container element
+ */
 export function renderDocumentVault(container) {
   if (!state.documents) state.documents = [];
 

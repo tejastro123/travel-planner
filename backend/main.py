@@ -9,15 +9,19 @@ from pathlib import Path
 from typing import Optional, List
 import asyncio
 import uuid
+import json
 import logging
 import os
+import time
 
+from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 import httpx
-from fastapi import FastAPI, HTTPException, Query, BackgroundTasks, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Header, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -26,16 +30,18 @@ from slowapi.errors import RateLimitExceeded
 from serpapi_client import serp_search, SerpApiError
 from schemas import (
     FlightOption, HotelOption, ExploreOption, EventOption, RouteOption,
-    CurrencyResponse, AIItineraryResponse
+    CurrencyResponse, AIItineraryResponse, ForgotPasswordRequest, ResetPasswordRequest
 )
 from normalizer import (
     normalize_flights, normalize_hotels, normalize_explore, normalize_events, normalize_directions
 )
 from ai_service import generate_ai_itinerary
 from ai_chat_service import chat_with_ai
+from auth import register_user, login_user, UserRegister, UserLogin, UserResponse, decode_token, hash_password
 from db import (
     save_shared_trip, get_shared_trip, create_price_alert, get_active_alerts,
-    update_alert_status, init_db, run_migrations, evict_cache
+    update_alert_status, init_db, run_migrations, evict_cache, backup_database,
+    DB_PATH, get_db
 )
 
 # ── Structured logging setup ──
@@ -47,34 +53,21 @@ logging.basicConfig(
 logger = logging.getLogger("travel_planner")
 
 load_dotenv()
+API_KEY = os.getenv("API_KEY", "")
 
-app = FastAPI(title="Trip Planner API")
-
-# Rate limiting: 30 req/min for search endpoints, 60 req/min for others
-limiter = Limiter(key_func=get_remote_address)
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
-# Security headers middleware
-@app.middleware("http")
-async def security_headers(request: Request, call_next):
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
-    response.headers["X-XSS-Protection"] = "1; mode=block"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src 'self' https://fonts.gstatic.com; "
-        "img-src 'self' data: blob: https:; "
-        "connect-src 'self' http://localhost:11434; "
-        "frame-ancestors 'none'"
-    )
-    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    return response
+tags_metadata = [
+    {"name": "Flights",   "description": "Flight search and flight status tracking"},
+    {"name": "Hotels",    "description": "Hotel and vacation rental search"},
+    {"name": "Explore",   "description": "Local attractions, restaurants, and events"},
+    {"name": "Maps",      "description": "Directions, places search, and travel trends"},
+    {"name": "Currency",  "description": "Currency conversion with fallback rates"},
+    {"name": "AI",        "description": "AI itinerary generation and travel assistant chat"},
+    {"name": "Trips",     "description": "Share and load trip data via short links"},
+    {"name": "Alerts",    "description": "Flight price alerts with background polling"},
+    {"name": "Weather",   "description": "Weather forecast lookups"},
+    {"name": "Auth",      "description": "User registration, login, and profile"},
+    {"name": "System",    "description": "Health check and SPA catch-all"},
+]
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -86,14 +79,101 @@ async def _run(params: dict) -> dict:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
-# ---------------------------------------------------- startup events --
-@app.on_event("startup")
-async def startup_event():
+async def verify_api_key(x_api_key: str = Header(None)):
+    if API_KEY and x_api_key != API_KEY:
+        raise HTTPException(status_code=403, detail="Invalid or missing API key")
+
+
+# ---------------------------------------------------- application lifespan --
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     logger.info("Initializing database...")
     init_db()
     run_migrations()
     evict_cache()
-    asyncio.create_task(poll_alerts_loop())
+    poll_task = asyncio.create_task(poll_alerts_loop())
+
+    async def backup_loop():
+        while True:
+            await asyncio.sleep(86400)  # once per day
+            logger.info("Running scheduled database backup...")
+            backup_database()
+    backup_task = asyncio.create_task(backup_loop())
+
+    yield
+
+    poll_task.cancel()
+    backup_task.cancel()
+    try:
+        await poll_task
+    except asyncio.CancelledError:
+        pass
+    try:
+        await backup_task
+    except asyncio.CancelledError:
+        pass
+
+
+app = FastAPI(
+    title="GetReady Trip Planner API",
+    description="Backend for the GetReady travel planner app. Proxies SerpApi (Google Flights/Hotels/Maps) "
+                "with local caching and normalization. Generates AI itineraries via Ollama (Mistral). "
+                "Persists shared trips and flight price alerts in SQLite.",
+    version="2.0.0",
+    contact={"name": "GetReady Support", "url": "https://github.com/anomalyco/travel-planner"},
+    openapi_tags=tags_metadata,
+    lifespan=lifespan,
+)
+
+# Rate limiting: 30 req/min for search endpoints, 60 req/min for others
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Request timing middleware
+@app.middleware("http")
+async def timing_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed = time.perf_counter() - start
+    logger.info("%s %s -> %d (%.0fms)", request.method, request.url.path, response.status_code, elapsed * 1000)
+    return response
+
+
+# Security headers middleware
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: blob: https:; "
+        "connect-src 'self' http://localhost:11434 https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; "
+        "frame-ancestors 'none'"
+    )
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+
+# CORS — restrict in production
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+# GZip compression for responses over 1KB
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 async def poll_alerts_loop():
@@ -145,7 +225,10 @@ async def check_price_alerts():
 
 
 # ---------------------------------------------------------------- flights --
-@app.get("/api/flights", response_model=List[FlightOption])
+@app.get("/api/flights", response_model=List[FlightOption], tags=["Flights"],
+         summary="Search flights via Google Flights",
+         description="Search for flights between two airports on given dates. Supports one-way and round-trip, "
+                     "multiple travel classes, and deep search for more comprehensive results.")
 @limiter.limit("30/minute")
 async def flights(
     request: Request,
@@ -155,7 +238,7 @@ async def flights(
     return_date: Optional[str] = Query(None, description="YYYY-MM-DD, omit for one-way"),
     adults: int = 1,
     children: int = 0,
-    travel_class: int = 1,  # 1 Economy, 2 Premium, 3 Business, 4 First
+    travel_class: int = Query(1, description="1 Economy, 2 Premium Economy, 3 Business, 4 First"),
     currency: str = "USD",
     deep_search: bool = False,
     departure_token: Optional[str] = None,
@@ -180,20 +263,23 @@ async def flights(
 
 
 # ----------------------------------------------------------------- hotels --
-@app.get("/api/hotels", response_model=List[HotelOption])
+@app.get("/api/hotels", response_model=List[HotelOption], tags=["Hotels"],
+         summary="Search hotels and vacation rentals",
+         description="Search for hotels and vacation rentals via Google Hotels. Supports price range, "
+                     "hotel class, rating filters, and vacation rental mode.")
 @limiter.limit("30/minute")
 async def hotels(
     request: Request,
     q: str = Query(..., description="e.g. 'Resorts in Bali' or a hotel name"),
-    check_in_date: str = Query(...),
-    check_out_date: str = Query(...),
+    check_in_date: str = Query(..., description="YYYY-MM-DD"),
+    check_out_date: str = Query(..., description="YYYY-MM-DD"),
     adults: int = 2,
     children: int = 0,
     currency: str = "USD",
     min_price: Optional[int] = None,
     max_price: Optional[int] = None,
-    hotel_class: Optional[str] = None,  # e.g. "3,4,5"
-    rating: Optional[str] = None,  # 7=3.5+ 8=4.0+ 9=4.5+
+    hotel_class: Optional[str] = Query(None, description="e.g. '3,4,5' for 3-5 star"),
+    rating: Optional[str] = Query(None, description="7=3.5+ 8=4.0+ 9=4.5+"),
     vacation_rentals: bool = False,
 ):
     params = {
@@ -217,7 +303,9 @@ async def hotels(
 
 
 # ------------------------------------------------------------------- local --
-@app.get("/api/local", response_model=List[ExploreOption])
+@app.get("/api/local", response_model=List[ExploreOption], tags=["Explore"],
+         summary="Search local attractions and points of interest",
+         description="Search for restaurants, attractions, activities, and other points of interest in a location.")
 @limiter.limit("30/minute")
 async def local(
     request: Request,
@@ -230,7 +318,10 @@ async def local(
 
 
 # ------------------------------------------------------------------ events --
-@app.get("/api/events", response_model=List[EventOption])
+@app.get("/api/events", response_model=List[EventOption], tags=["Explore"],
+         summary="Search events and things to do",
+         description="Search for events (concerts, festivals, workshops) in a destination. Use htichips to filter "
+                     "by date range like 'date:week' or 'date:month'.")
 @limiter.limit("30/minute")
 async def events(
     request: Request,
@@ -243,13 +334,16 @@ async def events(
 
 
 # --------------------------------------------------------------- directions--
-@app.get("/api/directions", response_model=List[RouteOption])
+@app.get("/api/directions", response_model=List[RouteOption], tags=["Maps"],
+         summary="Get driving/transit directions",
+         description="Get directions between two addresses via Google Maps. Supports driving, walking, cycling, "
+                     "transit, and two-wheeler modes.")
 @limiter.limit("30/minute")
 async def directions(
     request: Request,
-    start_addr: str,
-    end_addr: str,
-    travel_mode: str = "6",  # 6 best, 0 driving, 1 cycling, 2 walking, 3 transit, 9 two-wheeler
+    start_addr: str = Query(..., description="Starting address"),
+    end_addr: str = Query(..., description="Destination address"),
+    travel_mode: str = Query("6", description="6=best route, 0=driving, 1=cycling, 2=walking, 3=transit, 9=two-wheeler"),
 ):
     params = {
         "engine": "google_maps_directions",
@@ -263,25 +357,31 @@ async def directions(
 
 
 # ------------------------------------------------------------ maps search --
-@app.get("/api/places")
+@app.get("/api/places", tags=["Maps"],
+         summary="Search places via Google Maps",
+         description="Search for specific places or points of interest on Google Maps. Returns raw results "
+                     "including coordinates, ratings, and contact info.")
 @limiter.limit("30/minute")
 async def places(
     request: Request,
     q: str = Query(..., description="e.g. 'Uluwatu Temple'"),
-    location: Optional[str] = Query(None),
+    location: Optional[str] = Query(None, description="e.g. 'Bali, Indonesia'"),
 ):
     params = {"engine": "google_maps", "q": q, "location": location, "type": "search", "hl": "en"}
     return await _run(params)
 
 
 # ------------------------------------------------------------------ trends --
-@app.get("/api/trends")
+@app.get("/api/trends", tags=["Maps"],
+         summary="Get Google Trends data for a destination",
+         description="Returns interest over time for a search term (e.g. 'Bali travel') to help gauge the "
+                     "best time to visit based on travel interest trends.")
 @limiter.limit("30/minute")
 async def trends(
     request: Request,
     q: str = Query(..., description="e.g. 'Bali travel' — used to gauge best time to visit"),
-    date: str = "today 12-m",
-    geo: Optional[str] = None,
+    date: str = Query("today 12-m", description="Time range, e.g. 'today 12-m' or 'today 3-m'"),
+    geo: Optional[str] = Query(None, description="Geographic region code, e.g. 'US'"),
 ):
     params = {
         "engine": "google_trends",
@@ -295,12 +395,15 @@ async def trends(
 
 
 # ------------------------------------------------------- currency convert --
-@app.get("/api/currency/convert", response_model=CurrencyResponse)
+@app.get("/api/currency/convert", response_model=CurrencyResponse, tags=["Currency"],
+         summary="Convert between currencies",
+         description="Convert from one currency to another. Tries Google Finance first, then free exchange rate "
+                     "APIs, and falls back to built-in market rates (updated Jul 2026).")
 @limiter.limit("60/minute")
 async def convert_currency(
     request: Request,
-    from_currency: str = Query(..., description="Currency source (e.g. USD)"),
-    to_currency: str = Query(..., description="Currency target (e.g. EUR)"),
+    from_currency: str = Query(..., description="Currency source (e.g. USD)", examples=["USD"]),
+    to_currency: str = Query(..., description="Currency target (e.g. EUR)", examples=["INR"]),
 ):
     from_currency = from_currency.upper()
     to_currency = to_currency.upper()
@@ -402,11 +505,27 @@ class AIItineraryRequest(BaseModel):
     destination: str
     days: List[str]
     vibe: str
-    activities: List[dict]
-    stays: List[dict]
-    events: List[dict]
+    activities: List[dict] = []
+    stays: List[dict] = []
+    events: List[dict] = []
 
-@app.post("/api/ai/itinerary", response_model=AIItineraryResponse)
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "destination": "Bali, Indonesia",
+                "days": ["2026-08-01", "2026-08-02", "2026-08-03"],
+                "vibe": "relaxed",
+                "activities": [{"title": "Tanah Lot Temple", "type": "attraction"}],
+                "stays": [{"name": "Padma Resort Ubud", "check_in": "2026-08-01"}],
+                "events": [{"title": "Ubud Food Festival"}]
+            }
+        }
+    }
+
+@app.post("/api/ai/itinerary", response_model=AIItineraryResponse, tags=["AI"],
+         summary="Generate an AI-powered day-by-day itinerary",
+         description="Takes destination, date range, vibe preference, and optionally activities/stays/events, "
+                     "and returns a structured multi-day itinerary via Ollama (Mistral).")
 @limiter.limit("10/minute")
 async def draft_itinerary(request: Request, req: AIItineraryRequest):
     return await generate_ai_itinerary(
@@ -424,17 +543,37 @@ class ChatMessage(BaseModel):
     role: str  # "user" or "assistant"
     content: str
 
+    model_config = {
+        "json_schema_extra": {
+            "example": {"role": "user", "content": "What should I do on day 2 in Bali?"}
+        }
+    }
+
 class ChatRequest(BaseModel):
     messages: List[ChatMessage]
     trip_data: dict  # Full trip state from frontend
 
-@app.post("/api/ai/chat")
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "messages": [
+                    {"role": "user", "content": "What should I do on day 2 in Bali?"}
+                ],
+                "trip_data": {
+                    "destination": "Bali, Indonesia",
+                    "days": ["2026-08-01", "2026-08-02"],
+                    "vibe": "relaxed"
+                }
+            }
+        }
+    }
+
+@app.post("/api/ai/chat", tags=["AI"],
+         summary="Chat with the AI travel assistant",
+         description="Receives conversation history and full trip context, returns AI response with optional "
+                     "tool calls for modifying itinerary, budget, packing list, etc.")
 @limiter.limit("10/minute")
 async def ai_chat(request: Request, req: ChatRequest):
-    """
-    AI Travel Assistant endpoint.
-    Receives conversation history and trip context, returns AI response with optional tool calls.
-    """
     messages = [{"role": m.role, "content": m.content} for m in req.messages]
     result = await chat_with_ai(messages=messages, trip_data=req.trip_data)
     return result
@@ -445,7 +584,23 @@ class ShareTripRequest(BaseModel):
     name: str
     trip_data: dict
 
-@post_route := app.post("/api/trips/share")
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "name": "My Bali Trip",
+                "trip_data": {
+                    "destination": "Bali, Indonesia",
+                    "days": ["2026-08-01", "2026-08-02"],
+                    "vibe": "relaxed"
+                }
+            }
+        }
+    }
+
+@post_route := app.post("/api/trips/share", tags=["Trips"], dependencies=[Depends(verify_api_key)],
+                        summary="Share a trip via unique short link",
+                        description="Saves trip data to the database and returns a unique share_id. "
+                                    "The share page is accessible at /share/{share_id}.")
 async def api_share_trip(req: ShareTripRequest):
     share_id = str(uuid.uuid4())
     success = save_shared_trip(share_id, req.name, req.trip_data)
@@ -454,7 +609,9 @@ async def api_share_trip(req: ShareTripRequest):
     return {"share_id": share_id}
 
 
-@app.get("/api/trips/share/{share_id}")
+@app.get("/api/trips/share/{share_id}", tags=["Trips"],
+         summary="Load a shared trip",
+         description="Fetches a previously shared trip by its share_id. Returns the trip name and data.")
 async def api_get_shared_trip(share_id: str):
     trip = get_shared_trip(share_id)
     if not trip:
@@ -462,9 +619,11 @@ async def api_get_shared_trip(share_id: str):
     return trip
 
 
-@app.get("/share/{share_id}")
+@app.get("/share/{share_id}", tags=["Trips"],
+         summary="Serve the share page HTML",
+         description="Serves the share.html static page that loads trip data client-side using the share_id.")
 async def serve_share_page(share_id: str):
-    share_html_path = FRONTEND_DIR / "share.html"
+    share_html_path = PAGES_DIR / "share.html"
     if not share_html_path.exists():
         raise HTTPException(status_code=404, detail="Share page template not found.")
     return FileResponse(str(share_html_path))
@@ -480,7 +639,24 @@ class CreateAlertRequest(BaseModel):
     current_price: float
     email: str
 
-@app.post("/api/alerts")
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "from_code": "MAA",
+                "to_code": "SIN",
+                "depart_date": "2026-08-01",
+                "return_date": "2026-08-07",
+                "target_price": 200.0,
+                "current_price": 250.0,
+                "email": "user@example.com"
+            }
+        }
+    }
+
+@app.post("/api/alerts", tags=["Alerts"], dependencies=[Depends(verify_api_key)],
+         summary="Create a flight price alert",
+         description="Creates a price alert for a specific flight route. The background scheduler polls "
+                     "every 30 minutes and sends an alert when the price drops to or below the target.")
 @limiter.limit("10/minute")
 async def api_create_price_alert(request: Request, req: CreateAlertRequest):
     alert_id = str(uuid.uuid4())
@@ -500,7 +676,10 @@ async def api_create_price_alert(request: Request, req: CreateAlertRequest):
 
 
 # ------------------------------------------------------------------ weather --
-@app.get("/api/weather")
+@app.get("/api/weather", tags=["Weather"],
+         summary="Get current weather forecast",
+         description="Looks up current weather conditions (temperature, precipitation, humidity, wind) "
+                     "for a destination using Google search results.")
 @limiter.limit("60/minute")
 async def get_weather(request: Request, q: str = Query(..., description="e.g. 'Singapore'")):
     params = {"engine": "google", "q": f"weather in {q}", "hl": "en"}
@@ -542,7 +721,10 @@ async def get_weather(request: Request, q: str = Query(..., description="e.g. 'S
 
 
 # ------------------------------------------- flight status tracker --
-@app.get("/api/flights/tracker")
+@app.get("/api/flights/tracker", tags=["Flights"],
+         summary="Track a flight's status",
+         description="Looks up the current status (On Time, Delayed, Landed, In Air) of a flight by its "
+                     "flight number using Google search results.")
 @limiter.limit("30/minute")
 async def track_flight_status(request: Request, flight_num: str = Query(..., description="e.g. 'SQ 201'")):
     params = {"engine": "google", "q": f"flight status {flight_num}", "hl": "en"}
@@ -576,20 +758,250 @@ async def track_flight_status(request: Request, flight_num: str = Query(..., des
 
 
 # ------------------------------------------------------------------ health --
-@app.get("/api/health")
+@app.get("/api/health", tags=["System"],
+         summary="Health check endpoint",
+         description="Returns server health status and whether a SerpApi key is configured.")
 async def health():
     return {"ok": True, "serpapi_key_configured": bool(os.getenv("SERPAPI_KEY"))}
+
+
+# ------------------------------------------------------------------ auth --
+@app.post("/api/auth/register", tags=["Auth"],
+         summary="Register a new user account",
+         description="Create a new user account with email and password.")
+async def api_register(req: UserRegister):
+    user = register_user(req.email, req.password, req.name)
+    token = login_user(req.email, req.password)["token"]
+    return {"user": user, "token": token}
+
+
+@app.post("/api/auth/login", tags=["Auth"],
+         summary="Log in with email and password",
+         description="Authenticate and receive a JWT token for subsequent requests.")
+async def api_login(req: UserLogin):
+    return login_user(req.email, req.password)
+
+
+@app.get("/api/auth/me", tags=["Auth"],
+         summary="Get current user profile",
+         description="Returns the authenticated user's profile. Requires a valid JWT token in the Authorization header.")
+async def api_me(authorization: str = Header(None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing or invalid token")
+    user_id = decode_token(authorization.split(" ")[1])
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, email, name, created_at FROM users WHERE id = ?", (user_id,))
+        row = cursor.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"id": row["id"], "email": row["email"], "name": row["name"], "created_at": row["created_at"]}
+
+
+@app.get("/api/auth/check-email", tags=["Auth"],
+         summary="Check if email is already registered",
+         description="Returns whether an email is available for registration.")
+async def api_check_email(email: str):
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM users WHERE email = ?", (email.lower().strip(),))
+        return {"available": cursor.fetchone() is None}
+
+
+@app.post("/api/auth/forgot-password", tags=["Auth"],
+          summary="Request a password reset token",
+          description="Returns a reset token (in production this would be emailed).")
+async def api_forgot_password(req: ForgotPasswordRequest):
+    email = req.email.lower().strip()
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
+        if not cursor.fetchone():
+            return {"ok": True, "message": "If that email is registered, a reset link has been generated."}
+        token = str(uuid.uuid4())
+        expires_at = time.time() + 3600
+        cursor.execute(
+            "INSERT INTO password_reset_tokens (email, token, expires_at) VALUES (?, ?, ?)",
+            (email, token, expires_at)
+        )
+    return {"ok": True, "token": token, "message": "Reset token generated (would be emailed in production)."}
+
+
+@app.post("/api/auth/reset-password", tags=["Auth"],
+          summary="Reset password using a reset token",
+          description="Validates the token and updates the password.")
+async def api_reset_password(req: ResetPasswordRequest):
+    now = time.time()
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT email FROM password_reset_tokens WHERE token = ? AND expires_at > ? AND used = 0",
+            (req.token, now)
+        )
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+        email = row["email"]
+        hashed = hash_password(req.password)
+        cursor.execute("UPDATE users SET password = ? WHERE email = ?", (hashed, email))
+        cursor.execute("UPDATE password_reset_tokens SET used = 1 WHERE token = ?", (req.token,))
+    return {"ok": True, "message": "Password updated successfully."}
+
+
+# ── User Trips ──
+def _get_user_id(authorization: Optional[str]) -> str:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing or invalid token")
+    user_id = decode_token(authorization.split(" ")[1])
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return user_id
+
+@app.get("/api/trips", tags=["Trips"],
+         summary="Get all trips for the authenticated user")
+async def api_get_trips(authorization: str = Header(None)):
+    user_id = _get_user_id(authorization)
+    with get_db() as conn:
+        rows = conn.execute("SELECT id, name, trip_data, created_at FROM user_trips WHERE user_id = ? ORDER BY created_at DESC", (user_id,)).fetchall()
+    return [{"id": r["id"], "name": r["name"], "trip_data": json.loads(r["trip_data"]), "created_at": r["created_at"]} for r in rows]
+
+@app.post("/api/trips", tags=["Trips"],
+          summary="Save a trip for the authenticated user")
+async def api_save_trip(req: dict, authorization: str = Header(None)):
+    user_id = _get_user_id(authorization)
+    import uuid
+    trip_id = req.get("id") or str(uuid.uuid4())
+    name = req.get("name", "Untitled Trip")
+    trip_data = json.dumps(req.get("trip_data", {}))
+    with get_db() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO user_trips (id, user_id, name, trip_data, created_at) VALUES (?, ?, ?, ?, ?)",
+            (trip_id, user_id, name, trip_data, time.time())
+        )
+    return {"id": trip_id, "name": name}
+
+@app.delete("/api/trips/{trip_id}", tags=["Trips"],
+            summary="Delete a trip")
+async def api_delete_trip(trip_id: str, authorization: str = Header(None)):
+    user_id = _get_user_id(authorization)
+    with get_db() as conn:
+        conn.execute("DELETE FROM user_trips WHERE id = ? AND user_id = ?", (trip_id, user_id))
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------ backup --
+@app.post("/api/backup", tags=["System"],
+         summary="Trigger a database backup",
+         description="Creates a snapshot of the SQLite database in the backups/ directory.")
+async def trigger_backup():
+    path = backup_database()
+    if not path:
+        raise HTTPException(status_code=500, detail="Backup failed")
+    return {"backup_path": path}
+
+@app.get("/api/backups", tags=["System"],
+         summary="List available database backups",
+         description="Returns list of backup files with timestamps and sizes.")
+async def list_backups():
+    backup_dir = os.path.join(os.path.dirname(DB_PATH), "backups")
+    if not os.path.isdir(backup_dir):
+        return {"backups": []}
+    files = []
+    for f in sorted(os.listdir(backup_dir), reverse=True):
+        fp = os.path.join(backup_dir, f)
+        if os.path.isfile(fp) and f.endswith(".db"):
+            files.append({"name": f, "size_bytes": os.path.getsize(fp), "modified": time.ctime(os.path.getmtime(fp))})
+    return {"backups": files}
+
+
+PAGES_DIR = FRONTEND_DIR / "pages"
+
+def _html_response(path: Path):
+    """Return an HTML FileResponse with no-cache headers to prevent stale SW/cache serving."""
+    from fastapi.responses import FileResponse
+    resp = FileResponse(str(path))
+    resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    resp.headers["Pragma"] = "no-cache"
+    resp.headers["Expires"] = "0"
+    return resp
+
+def _page(name: str):
+    return _html_response(PAGES_DIR / name)
+
+@app.get("/", tags=["System"], summary="Landing page")
+async def serve_root():
+    return _page("landing.html")
+
+@app.get("/home", tags=["System"], summary="SPA home")
+async def serve_home():
+    return _html_response(FRONTEND_DIR / "index.html")
+
+@app.get("/landing", tags=["System"], summary="Landing page (legacy)")
+async def serve_landing():
+    return _page("landing.html")
+
+@app.get("/pricing", tags=["System"], summary="Pricing page")
+async def serve_pricing():
+    return _page("pricing.html")
+
+@app.get("/changelog", tags=["System"], summary="Changelog page")
+async def serve_changelog():
+    return _page("changelog.html")
+
+@app.get("/about", tags=["System"], summary="About page")
+async def serve_about():
+    return _page("about.html")
+
+@app.get("/blog", tags=["System"], summary="Blog page")
+async def serve_blog():
+    return _page("blog.html")
+
+@app.get("/careers", tags=["System"], summary="Careers page")
+async def serve_careers():
+    return _page("careers.html")
+
+@app.get("/press", tags=["System"], summary="Press & brand assets page")
+async def serve_press():
+    return _page("press.html")
+
+@app.get("/help", tags=["System"], summary="Help center page")
+async def serve_help():
+    return _page("help.html")
+
+@app.get("/contact", tags=["System"], summary="Contact page")
+async def serve_contact():
+    return _page("contact.html")
+
+@app.get("/privacy", tags=["System"], summary="Privacy policy page")
+async def serve_privacy():
+    return _page("privacy.html")
+
+@app.get("/terms", tags=["System"], summary="Terms of service page")
+async def serve_terms():
+    return _page("terms.html")
 
 
 # ── Static assets (css, js, images, etc.) ──
 app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
 app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
 
-# ── SPA fallback: serve index.html for all non-API, non-static routes ──
-@app.get("/{full_path:path}")
+# ── SPA fallback: serve index.html for non-API, non-static routes ──
+@app.get("/{full_path:path}", tags=["System"],
+         summary="SPA catch-all — serves index.html",
+         description="Non-API, non-static routes. Root path serves the landing page (landing.html). "
+                     "/home serves the SPA shell (index.html). Static HTML pages like /pricing, /about, etc. "
+                     "are served directly. All other routes serve index.html for SPA client-side routing.")
 async def serve_spa(full_path: str):
-    """Catch-all route that serves index.html for client-side routing."""
+    # Check pages/ directory first for moved HTML files (share, offline, etc.)
+    page_path = PAGES_DIR / f"{full_path}.html" if "." not in full_path else PAGES_DIR / full_path
+    if full_path and page_path.is_file():
+        return _html_response(page_path)
     file_path = FRONTEND_DIR / full_path
     if full_path and file_path.is_file():
+        ext = file_path.suffix.lower()
+        if ext == ".html":
+            return _html_response(file_path)
         return FileResponse(str(file_path))
-    return FileResponse(str(FRONTEND_DIR / "index.html"))
+    return _html_response(FRONTEND_DIR / "index.html")

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — GetReady</title>
+  <meta name="description" content="Learn about GetReady's mission to make travel planning effortless through AI-powered tools.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Righteous&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #E8600A;
+      --orange-glow: rgba(232, 96, 10, 0.15);
+      --dark: #2E2620;
+      --dark-2: #342C24;
+      --dark-3: #3E362E;
+      --cream: #F0E8DC;
+      --cream-dim: #B8A898;
+      --cream-muted: #7A6A58;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5 { font-family: 'Righteous', cursive; font-weight: 400; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Skip to content */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--orange);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      font-weight: 600;
+      z-index: 10000;
+      transition: top 0.2s;
+    }
+    .skip-link:focus {
+      top: 0;
+      outline: 3px solid var(--dark);
+      outline-offset: 2px;
+    }
+
+    /* ===== NAV ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(240, 232, 220, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: box-shadow 0.3s, padding 0.3s;
+    }
+    .nav.scrolled {
+      box-shadow: 0 2px 24px rgba(46, 38, 32, 0.1);
+      padding: 12px 40px;
+    }
+    .nav-logo {
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--dark);
+    }
+    .nav-logo span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--orange);
+      color: #fff;
+      border-radius: var(--radius);
+      font-size: 1.1rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--dark-3);
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a:not(.nav-cta):hover { color: var(--orange); }
+    .nav-links a:not(.nav-cta)::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--orange);
+      transition: width 0.25s;
+      border-radius: 1px;
+    }
+    .nav-links a:not(.nav-cta):hover::after { width: 100%; }
+    .nav-login {
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      transition: background 0.2s ease;
+    }
+    .nav-login:hover { background: rgba(240,232,220,0.08); }
+    .nav-register {
+      background: rgba(240,232,220,0.08);
+      border: 1px solid rgba(240,232,220,0.12);
+      color: var(--cream) !important;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-weight: 500;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-register:hover {
+      background: rgba(240,232,220,0.12);
+      border-color: rgba(240,232,220,0.2);
+    }
+    .nav-cta {
+      background: var(--dark);
+      color: var(--cream) !important;
+      padding: 10px 24px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--orange); transform: translateY(-1px); }
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--dark);
+      padding: 4px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    main { padding-top: 80px; }
+
+    /* ===== HERO ===== */
+    .about-hero {
+      padding: 80px 40px 60px;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .about-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--orange-glow);
+      color: var(--orange);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 24px;
+    }
+    .about-hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      color: var(--dark);
+      margin-bottom: 20px;
+    }
+    .about-hero h1 .highlight { color: var(--orange); }
+    .about-hero p {
+      font-size: 1.15rem;
+      color: var(--cream-muted);
+      max-width: 620px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+
+    /* ===== STORY ===== */
+    .about-story {
+      padding: 60px 40px 80px;
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .about-story-visual {
+      background: var(--dark);
+      border-radius: var(--radius-xl);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .stat-icon.orange { background: rgba(232, 96, 10, 0.15); }
+    .stat-icon.cream { background: rgba(240, 232, 220, 0.1); }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stat-value {
+      font-family: 'Righteous', cursive;
+      font-size: 1.5rem;
+      color: var(--cream);
+    }
+    .about-story-content h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+    .about-story-content .year-badge {
+      display: inline-block;
+      background: var(--orange);
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .about-story-content p {
+      color: var(--cream-muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .about-story-content p:last-child { margin-bottom: 0; }
+
+    /* ===== VALUES ===== */
+    .about-values {
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin-bottom: 12px;
+    }
+    .section-header p {
+      color: var(--cream-muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .value-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid rgba(184, 168, 152, 0.15);
+    }
+    .value-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(46, 38, 32, 0.08);
+    }
+    .value-emoji {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 16px;
+      background: var(--orange-glow);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+    .value-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+    .value-card p {
+      font-size: 0.9rem;
+      color: var(--cream-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== TEAM ===== */
+    .about-team {
+      padding: 80px 40px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .team-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid rgba(184, 168, 152, 0.15);
+    }
+    .team-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(46, 38, 32, 0.08);
+    }
+    .team-avatar {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      background: var(--orange-glow);
+    }
+    .team-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+    .team-role {
+      font-size: 0.85rem;
+      color: var(--orange);
+      font-weight: 600;
+    }
+    .team-bio {
+      font-size: 0.85rem;
+      color: var(--cream-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ===== CTA ===== */
+    .about-cta {
+      padding: 80px 40px;
+    }
+    .cta-box {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--dark);
+      border-radius: var(--radius-xl);
+      padding: 56px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(232, 96, 10, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .cta-box h2 {
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      color: var(--cream);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cta-box p {
+      color: var(--cream-dim);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--orange);
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 1rem;
+      transition: background 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .cta-btn:hover { background: #d15509; transform: translateY(-2px); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--dark);
+      color: var(--cream-dim);
+      padding: 64px 40px 32px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand p {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 280px;
+    }
+    .footer-brand .nav-logo { color: var(--cream); }
+    .footer-brand .nav-logo span { background: var(--orange); }
+    .footer-col h4 {
+      font-family: 'Righteous', cursive;
+      font-size: 0.95rem;
+      color: var(--cream);
+      margin-bottom: 16px;
+    }
+    .footer-col a {
+      display: block;
+      font-size: 0.9rem;
+      padding: 4px 0;
+      color: var(--cream-dim);
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--orange); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--dark-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--cream-muted);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered children */
+    .stagger-children .fade-up:nth-child(1) { transition-delay: 0ms; }
+    .stagger-children .fade-up:nth-child(2) { transition-delay: 80ms; }
+    .stagger-children .fade-up:nth-child(3) { transition-delay: 160ms; }
+    .stagger-children .fade-up:nth-child(4) { transition-delay: 240ms; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-up {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .nav { padding: 14px 24px; }
+      .nav.scrolled { padding: 10px 24px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--cream);
+        justify-content: center;
+        align-items: center;
+        gap: 28px;
+        z-index: 999;
+      }
+      .nav-links.open a {
+        font-size: 1.3rem;
+        color: var(--dark);
+      }
+      .nav-links.open .nav-cta { font-size: 1rem; }
+      .nav-mobile-btn { display: block; z-index: 1001; }
+      .nav-mobile-btn.open { position: fixed; top: 14px; right: 24px; z-index: 1001; }
+
+      .about-hero { padding: 60px 24px 40px; }
+      .about-story { grid-template-columns: 1fr; gap: 40px; padding: 40px 24px 60px; }
+      .about-values { padding: 60px 24px; }
+      .values-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-team { padding: 60px 24px; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-cta { padding: 60px 24px; }
+      .cta-box { padding: 40px 28px; }
+      .footer { padding: 48px 24px 24px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    @media (max-width: 600px) {
+      .about-hero h1 { font-size: 1.9rem; }
+      .about-hero p { font-size: 1rem; }
+      .about-story-visual { padding: 32px 24px; }
+      .values-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+      .footer-brand p { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- NAV -->
+  <nav class="nav" id="navbar">
+    <a href="/landing" class="nav-logo"><span>✈</span> GetReady</a>
+    <div class="nav-links" id="navLinks">
+      <a href="/landing#features">Features</a>
+      <a href="/landing#how-it-works">How It Works</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/login" class="nav-login">Log In</a>
+      <a href="/register" class="nav-register">Sign Up</a>
+      <a href="/home" class="nav-cta">Launch App</a>
+    </div>
+    <button class="nav-mobile-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section class="about-hero fade-up">
+      <div class="about-hero-badge">关于我们 · About Us</div>
+      <h1>Making Travel Planning <span class="highlight">Effortless</span></h1>
+      <p>We believe the hardest part of travel should be choosing where to go — not figuring out how to get there. GetReady turns weeks of research into minutes of discovery.</p>
+    </section>
+
+    <!-- STORY -->
+    <section class="about-story">
+      <div class="about-story-visual fade-up">
+        <div class="stat-card">
+          <div class="stat-icon orange" role="img" aria-label="Calendar icon">📅</div>
+          <div>
+            <div class="stat-label">Founded</div>
+            <div class="stat-value">2025</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon cream" role="img" aria-label="Globe icon">🌍</div>
+          <div>
+            <div class="stat-label">Destinations</div>
+            <div class="stat-value">120+</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange" role="img" aria-label="Star icon">⭐</div>
+          <div>
+            <div class="stat-label">Happy Travelers</div>
+            <div class="stat-value">50k+</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon cream" role="img" aria-label="Lightning icon">⚡</div>
+          <div>
+            <div class="stat-label">Trips Planned</div>
+            <div class="stat-value">100k+</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-story-content fade-up">
+        <span class="year-badge">Est. 2025</span>
+        <h2>Born from Frustration, Built for Travelers</h2>
+        <p>Our founder spent three weeks planning a two-week trip across Southeast Asia — juggling spreadsheets, bookmarking dozens of tabs, cross-referencing blogs from 2019, and still missing the best local spots.</p>
+        <p>There had to be a better way. So in 2025, a small team of travelers, engineers, and designers set out to build one. GetReady combines real-time data, local expertise, and AI intelligence to craft itineraries that actually match how you want to travel.</p>
+        <p>Not cookie-cutter tours. Not overpriced packages. Just smart, personalized plans that let you spend less time planning and more time exploring.</p>
+      </div>
+    </section>
+
+    <!-- VALUES -->
+    <section class="about-values">
+      <div class="section-header fade-up">
+        <h2>What We Stand For</h2>
+        <p>Four principles that guide every feature we build and every decision we make.</p>
+      </div>
+      <div class="values-grid stagger-children">
+        <div class="value-card fade-up">
+          <div class="value-emoji" role="img" aria-label="Simplicity icon — clean interface">✨</div>
+          <h3>Simplicity</h3>
+          <p>Travel planning shouldn't require a PhD. We strip away complexity so you can focus on the excitement, not the logistics.</p>
+        </div>
+        <div class="value-card fade-up">
+          <div class="value-emoji" role="img" aria-label="Innovation icon — rocket ship">🚀</div>
+          <h3>Innovation</h3>
+          <p>We push the boundaries of what AI can do for travel — from real-time price tracking to hyper-personalized recommendations.</p>
+        </div>
+        <div class="value-card fade-up">
+          <div class="value-emoji" role="img" aria-label="Community icon — people together">🤝</div>
+          <h3>Community</h3>
+          <p>Travel is better shared. Our platform amplifies local voices and connects travelers with authentic, off-the-beaten-path experiences.</p>
+        </div>
+        <div class="value-card fade-up">
+          <div class="value-emoji" role="img" aria-label="Trust icon — shield with checkmark">🛡️</div>
+          <h3>Trust</h3>
+          <p>Your data is yours. No selling, no sharing, no surprises. We earn your trust through transparency and reliability.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="about-team">
+      <div class="section-header fade-up">
+        <h2>Meet the Team</h2>
+        <p>A small crew with big dreams — and way too many frequent flyer miles.</p>
+      </div>
+      <div class="team-grid stagger-children">
+        <div class="team-card fade-up">
+          <div class="team-avatar" role="img" aria-label="Founder avatar — person at laptop">👨‍💻</div>
+          <h3>Arjun Mehta</h3>
+          <div class="team-role">Founder & CEO</div>
+          <p class="team-bio">Former travel blogger turned tech founder. Has visited 47 countries and counting.</p>
+        </div>
+        <div class="team-card fade-up">
+          <div class="team-avatar" role="img" aria-label="AI Engineer avatar — robot">🤖</div>
+          <h3>Priya Sharma</h3>
+          <div class="team-role">AI Engineer</div>
+          <p class="team-bio">Machine learning wizard who taught our AI to think like a seasoned traveler.</p>
+        </div>
+        <div class="team-card fade-up">
+          <div class="team-avatar" role="img" aria-label="Designer avatar — artist palette">🎨</div>
+          <h3>Liam Chen</h3>
+          <div class="team-role">Lead Designer</div>
+          <p class="team-bio">Obsessed with pixels and usability. Believes great design is invisible.</p>
+        </div>
+        <div class="team-card fade-up">
+          <div class="team-avatar" role="img" aria-label="Travel Expert avatar — compass">🧭</div>
+          <h3>Sofia Russo</h3>
+          <div class="team-role">Travel Expert</div>
+          <p class="team-bio">10 years in the travel industry. Knows every hidden gem from Lisbon to Kyoto.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="about-cta">
+      <div class="cta-box fade-up">
+        <h2>Want to Build the Future of Travel?</h2>
+        <p>We're always looking for passionate people to join our mission. If you love travel and technology, we'd love to hear from you.</p>
+        <a href="/careers" class="cta-btn">View Open Positions →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="/landing" class="nav-logo"><span>✈</span> GetReady</a>
+        <p>Your AI-powered travel companion. Plan smarter, travel better, explore further.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="/landing#features">Features</a>
+        <a href="/landing#how-it-works">How It Works</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/changelog">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/careers">Careers</a>
+        <a href="/press">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="/help">Help Center</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 GetReady Trip Planner. All rights reserved.</span>
+      <span>Made with ✈️ for travelers everywhere</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Navbar scroll shadow
+      const navbar = document.getElementById('navbar');
+      function handleScroll() {
+        navbar.classList.toggle('scrolled', window.scrollY > 16);
+      }
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+
+      // Mobile menu toggle
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', function () {
+        const isOpen = navLinks.classList.toggle('open');
+        menuBtn.classList.toggle('open');
+        menuBtn.textContent = isOpen ? '✕' : '☰';
+        menuBtn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Toggle menu');
+      });
+      navLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          navLinks.classList.remove('open');
+          menuBtn.classList.remove('open');
+          menuBtn.textContent = '☰';
+          menuBtn.setAttribute('aria-label', 'Toggle menu');
+        });
+      });
+
+      // IntersectionObserver for fade-up animations
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.fade-up').forEach(function (el) {
+          observer.observe(el);
+        });
+      } else {
+        // Fallback: show everything immediately
+        document.querySelectorAll('.fade-up').forEach(function (el) {
+          el.classList.add('visible');
+        });
+      }
+
+      // prefers-reduced-motion: already handled via CSS,
+      // but ensure animations are instant
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.fade-up').forEach(function (el) {
+          el.classList.add('visible');
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

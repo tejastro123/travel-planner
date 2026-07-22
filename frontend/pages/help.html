@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Center — GetReady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Righteous&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --orange:#E8600A;--dark:#2E2620;--dark-2:#342C24;--dark-3:#3E362E;
+    --cream:#F0E8DC;--cream-dim:#B8A898;--cream-muted:#7A6A58;
+    --radius:12px;--radius-lg:16px;--radius-xl:24px;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--cream);
+    line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  a{text-decoration:none;color:inherit}
+  h1,h2,h3,h4{font-family:'Righteous',sans-serif;font-weight:400}
+
+  /* ─── Skip Link ─── */
+  .skip-link{
+    position:absolute;top:-100%;left:16px;
+    background:var(--orange);color:#fff;padding:10px 20px;
+    border-radius:var(--radius);z-index:10000;font-weight:600;
+  }
+  .skip-link:focus{top:16px}
+
+  /* ─── Nav ─── */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 clamp(16px,4vw,40px);height:68px;
+    background:rgba(46,38,32,.85);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;
+  }
+  .nav.scrolled{border-bottom-color:rgba(232,96,10,.15);box-shadow:0 4px 30px rgba(0,0,0,.3)}
+  .nav-logo{font-family:'Righteous',sans-serif;font-size:1.25rem;display:flex;align-items:center;gap:8px}
+  .nav-logo span{font-size:1.3rem}
+  .nav-links{display:flex;align-items:center;gap:32px}
+  .nav-links a{font-size:.9rem;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--orange)}
+  .nav-login{font-weight:500;padding:8px 16px;border-radius:var(--radius);transition:background .2s}
+  .nav-login:hover{background:rgba(240,232,220,.08)}
+  .nav-register{background:rgba(240,232,220,.08);border:1px solid rgba(240,232,220,.12);color:var(--cream)!important;padding:8px 20px;border-radius:var(--radius);font-weight:500;transition:background .2s,border-color .2s}
+  .nav-register:hover{background:rgba(240,232,220,.12);border-color:rgba(240,232,220,.2)}
+  .nav-cta{
+    background:var(--orange);color:#fff;padding:10px 24px;
+    border-radius:var(--radius);font-weight:600;transition:background .2s;
+  }
+  .nav-cta:hover{background:#d15609}
+  .nav-mobile-btn{display:none;background:none;border:none;color:var(--cream);font-size:1.5rem;cursor:pointer}
+
+  /* ─── Footer ─── */
+  .footer{background:var(--dark-2);padding:60px clamp(16px,4vw,40px) 0;margin-top:80px}
+  .footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid var(--dark-3)}
+  .footer-brand p{margin-top:12px;color:var(--cream-dim);font-size:.9rem;max-width:280px}
+  .footer-col h4{font-size:.95rem;margin-bottom:16px;color:var(--cream)}
+  .footer-col a{display:block;color:var(--cream-dim);font-size:.9rem;padding:4px 0;transition:color .2s}
+  .footer-col a:hover{color:var(--orange)}
+  .footer-bottom{max-width:1100px;margin:0 auto;padding:24px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .footer-bottom span{font-size:.85rem;color:var(--cream-muted)}
+
+  /* ─── Hero ─── */
+  .hero{text-align:center;padding:140px 20px 60px;max-width:700px;margin:0 auto}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:16px}
+  .hero p{color:var(--cream-dim);font-size:1.1rem}
+
+  /* ─── Search ─── */
+  .search-wrap{max-width:560px;margin:0 auto 0;padding:0 20px}
+  .search-box{
+    position:relative;border-radius:var(--radius-lg);overflow:hidden;
+    border:2px solid var(--dark-3);background:var(--dark-2);transition:border-color .25s;
+  }
+  .search-box:focus-within{border-color:var(--orange)}
+  .search-box input{
+    width:100%;padding:18px 20px 18px 52px;background:transparent;border:none;
+    outline:none;color:var(--cream);font-size:1rem;font-family:'DM Sans',sans-serif;
+  }
+  .search-box input::placeholder{color:var(--cream-muted)}
+  .search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--cream-muted);pointer-events:none;font-size:1.1rem}
+
+  /* ─── Section Shared ─── */
+  .section{max-width:1000px;margin:0 auto;padding:0 20px}
+  .section-title{font-size:clamp(1.5rem,3vw,2rem);text-align:center;margin-bottom:40px}
+
+  /* ─── Quick Guide ─── */
+  .quick-guide{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+  .step-card{
+    background:var(--dark-2);border:1px solid var(--dark-3);border-radius:var(--radius-xl);
+    padding:32px 24px;text-align:center;position:relative;
+    opacity:0;transform:translateY(28px);transition:opacity .5s,transform .5s;
+  }
+  .step-card.visible{opacity:1;transform:translateY(0)}
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:48px;height:48px;border-radius:50%;background:var(--orange);color:#fff;
+    font-family:'Righteous',sans-serif;font-size:1.2rem;margin-bottom:18px;
+  }
+  .step-card h3{font-size:1.1rem;margin-bottom:10px}
+  .step-card p{color:var(--cream-dim);font-size:.92rem}
+
+  /* ─── FAQ ─── */
+  .faq-group{margin-bottom:40px}
+  .faq-group-title{font-size:1.1rem;margin-bottom:16px;color:var(--orange)}
+  .faq-item{
+    background:var(--dark-2);border:1px solid var(--dark-3);
+    border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden;
+    opacity:0;transform:translateY(20px);transition:opacity .45s,transform .45s;
+  }
+  .faq-item.visible{opacity:1;transform:translateY(0)}
+  .faq-item.hidden{display:none}
+  .faq-q{
+    width:100%;background:none;border:none;padding:18px 20px;
+    display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;color:var(--cream);font-size:.98rem;font-family:'DM Sans',sans-serif;font-weight:600;
+    text-align:left;
+  }
+  .faq-q:hover{color:var(--orange)}
+  .faq-q::after{content:'+';font-size:1.3rem;transition:transform .3s;flex-shrink:0;margin-left:12px}
+  .faq-item.open .faq-q::after{transform:rotate(45deg)}
+  .faq-a{
+    max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s;
+    padding:0 20px;color:var(--cream-dim);font-size:.93rem;line-height:1.7;
+  }
+  .faq-item.open .faq-a{max-height:300px;padding:0 20px 20px}
+
+  /* ─── CTA ─── */
+  .help-cta{
+    text-align:center;margin:40px auto 60px;padding:60px 20px;
+    background:linear-gradient(135deg,var(--dark-2),var(--dark-3));
+    border-radius:var(--radius-xl);max-width:680px;border:1px solid var(--dark-3);
+    opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s;
+  }
+  .help-cta.visible{opacity:1;transform:translateY(0)}
+  .help-cta h2{margin-bottom:12px;font-size:clamp(1.4rem,3vw,1.8rem)}
+  .help-cta p{color:var(--cream-dim);margin-bottom:28px}
+  .help-cta a{
+    display:inline-block;background:var(--orange);color:#fff;
+    padding:14px 36px;border-radius:var(--radius);font-weight:600;transition:background .2s;
+  }
+  .help-cta a:hover{background:#d15609}
+
+  /* ─── Animations ─── */
+  @media(prefers-reduced-motion:reduce){
+    .step-card,.faq-item,.help-cta{opacity:1!important;transform:none!important;transition:none!important}
+    .faq-a{transition:none!important}
+  }
+
+  /* ─── Responsive ─── */
+  @media(max-width:900px){
+    .footer-inner{grid-template-columns:1fr 1fr}
+    .quick-guide{grid-template-columns:1fr;max-width:400px;margin-left:auto;margin-right:auto}
+  }
+  @media(max-width:600px){
+    .nav-links{
+      position:fixed;top:68px;left:0;right:0;
+      background:rgba(46,38,32,.97);backdrop-filter:blur(14px);
+      flex-direction:column;padding:32px 20px;gap:20px;
+      border-bottom:1px solid var(--dark-3);
+      transform:translateY(-120%);transition:transform .3s ease;
+    }
+    .nav-links.open{transform:translateY(0)}
+    .nav-mobile-btn{display:block}
+    .nav-cta{text-align:center;width:100%}
+    .footer-inner{grid-template-columns:1fr}
+    .footer-bottom{flex-direction:column;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<!-- Nav -->
+<nav class="nav" id="navbar">
+  <a href="/landing" class="nav-logo"><span aria-hidden="true">✈</span> GetReady</a>
+  <div class="nav-links" id="navLinks">
+    <a href="/landing#features">Features</a>
+    <a href="/landing#how-it-works">How It Works</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/login" class="nav-login">Log In</a>
+    <a href="/register" class="nav-register">Sign Up</a>
+    <a href="/home" class="nav-cta">Launch App</a>
+  </div>
+  <button class="nav-mobile-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+</nav>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Help Center</h1>
+    <p>Find answers to common questions</p>
+  </section>
+
+  <!-- Search -->
+  <div class="search-wrap" role="search" aria-label="Search help articles">
+    <div class="search-box">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="text" id="faqSearch" placeholder="Search questions..." aria-label="Search questions">
+    </div>
+  </div>
+
+  <!-- Quick Guide -->
+  <section class="section" aria-labelledby="quickguide-title" style="margin-top:64px">
+    <h2 class="section-title" id="quickguide-title">Getting Started in 3 Steps</h2>
+    <div class="quick-guide">
+      <div class="step-card">
+        <div class="step-num" aria-hidden="true">1</div>
+        <h3>Create Your Account</h3>
+        <p>Sign up in seconds with your email or Google account. It's free to start and takes less than a minute.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num" aria-hidden="true">2</div>
+        <h3>Set Up Your First Trip</h3>
+        <p>Enter your destination, dates, and travel style. GetReady adapts to solo trips, family vacations, or group adventures.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num" aria-hidden="true">3</div>
+        <h3>Let AI Plan Your Itinerary</h3>
+        <p>Our AI crafts a personalized day-by-day plan with activities, restaurants, and hidden gems tailored to you.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" aria-labelledby="faq-title" style="margin-top:72px">
+    <h2 class="section-title" id="faq-title">Frequently Asked Questions</h2>
+
+    <!-- Getting Started -->
+    <div class="faq-group" data-group="getting-started">
+      <h3 class="faq-group-title">Getting Started</h3>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">What is GetReady?</button>
+        <div class="faq-a" role="region"><p>GetReady is an AI-powered travel planner that creates personalized itineraries based on your preferences, budget, and travel style. We handle the research so you can focus on the excitement of your trip.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do I create a trip?</button>
+        <div class="faq-a" role="region"><p>Click "New Trip" from your dashboard, enter your destination and dates, and tell us a bit about what you enjoy — adventure, culture, food, relaxation. Our AI will generate a full itinerary you can customize.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How does AI planning work?</button>
+        <div class="faq-a" role="region"><p>Our AI analyzes thousands of travel sources, user reviews, and local insights to build itineraries optimized for your interests, budget, and time constraints. It learns from feedback to improve future recommendations.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Is there a mobile app?</button>
+        <div class="faq-a" role="region"><p>GetReady works beautifully on mobile browsers today. A dedicated iOS and Android app is on our roadmap — sign up for our newsletter to be the first to know when it launches.</p></div>
+      </div>
+    </div>
+
+    <!-- Account & Billing -->
+    <div class="faq-group" data-group="billing">
+      <h3 class="faq-group-title">Account &amp; Billing</h3>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do I upgrade?</button>
+        <div class="faq-a" role="region"><p>Head to Settings → Billing and choose the plan that fits you. Upgrades take effect instantly, and you'll be charged a prorated amount for the remainder of your current billing cycle.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Can I cancel anytime?</button>
+        <div class="faq-a" role="region"><p>Absolutely. There are no long-term contracts or cancellation fees. You can downgrade or cancel your plan at any time from your billing settings, and you'll retain access until the end of the current period.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">What payment methods do you accept?</button>
+        <div class="faq-a" role="region"><p>We accept all major credit and debit cards (Visa, Mastercard, Amex), as well as Apple Pay and Google Pay. All transactions are securely processed through Stripe.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do I reset my password?</button>
+        <div class="faq-a" role="region"><p>Click "Forgot Password" on the login page and enter your email. You'll receive a reset link within a minute. For security, the link expires after 15 minutes.</p></div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="faq-group" data-group="features">
+      <h3 class="faq-group-title">Features</h3>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do price alerts work?</button>
+        <div class="faq-a" role="region"><p>When planning a trip, toggle on "Price Alerts" for flights and hotels. GetReady monitors prices daily and sends you a notification when fares drop, helping you book at the best time.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Can I share trips with others?</button>
+        <div class="faq-a" role="region"><p>Yes. Open any trip and click the share icon. You can invite collaborators via email or generate a shareable link. Collaborators can view and suggest edits in real time.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">What destinations are supported?</button>
+        <div class="faq-a" role="region"><p>GetReady covers destinations worldwide — over 190 countries and thousands of cities. Our database is continuously expanding, and if we're missing something, our AI fills in the gaps with web-sourced data.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How accurate are AI itineraries?</button>
+        <div class="faq-a" role="region"><p>Our AI draws from verified travel data, recent reviews, and local expertise. While itineraries are highly accurate, we always recommend double-checking opening hours and availability closer to your trip dates.</p></div>
+      </div>
+    </div>
+
+    <!-- Technical -->
+    <div class="faq-group" data-group="technical">
+      <h3 class="faq-group-title">Technical</h3>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Which browsers are supported?</button>
+        <div class="faq-a" role="region"><p>GetReady supports the latest two versions of Chrome, Firefox, Safari, and Edge. We recommend keeping your browser up to date for the best experience.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do I report a bug?</button>
+        <div class="faq-a" role="region"><p>Use the in-app feedback button or email us at support@getready.app. Please include your browser, device, and steps to reproduce the issue — screenshots are always helpful.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Is my data secure?</button>
+        <div class="faq-a" role="region"><p>Yes. We use end-to-end encryption, SOC 2 compliant infrastructure, and never sell your personal data. Your travel plans are private by default and only shared when you choose.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="help-cta" id="helpCta">
+      <h2>Still Need Help?</h2>
+      <p>Our team typically responds within 24 hours.</p>
+      <a href="/contact">Contact Support</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/landing" class="nav-logo"><span aria-hidden="true">✈</span> GetReady</a>
+      <p>Your AI-powered travel companion. Plan smarter, travel better, explore further.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="/landing#features">Features</a>
+      <a href="/landing#how-it-works">How It Works</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/changelog">Changelog</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="/about">About</a>
+      <a href="/blog">Blog</a>
+      <a href="/careers">Careers</a>
+      <a href="/press">Press</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="/help">Help Center</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 GetReady Trip Planner. All rights reserved.</span>
+    <span>Made with <span aria-hidden="true">✈️</span> for travelers everywhere</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Nav ── */
+  const navbar=document.getElementById('navbar');
+  const menuBtn=document.getElementById('menuBtn');
+  const navLinks=document.getElementById('navLinks');
+
+  window.addEventListener('scroll',()=>{
+    navbar.classList.toggle('scrolled',window.scrollY>10);
+  },{passive:true});
+
+  menuBtn.addEventListener('click',()=>{
+    const open=navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded',String(open));
+  });
+
+  /* ── FAQ Accordion ── */
+  document.querySelectorAll('.faq-q').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const item=btn.parentElement;
+      const isOpen=item.classList.contains('open');
+      // close all in same group
+      const group=item.closest('.faq-group');
+      group.querySelectorAll('.faq-item.open').forEach(el=>{
+        el.classList.remove('open');
+        el.querySelector('.faq-q').setAttribute('aria-expanded','false');
+      });
+      if(!isOpen){
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded','true');
+      }
+    });
+  });
+
+  /* ── Search ── */
+  const searchInput=document.getElementById('faqSearch');
+  searchInput.addEventListener('input',()=>{
+    const q=searchInput.value.trim().toLowerCase();
+    document.querySelectorAll('.faq-group').forEach(group=>{
+      let anyVisible=false;
+      group.querySelectorAll('.faq-item').forEach(item=>{
+        const text=item.textContent.toLowerCase();
+        if(!q||text.includes(q)){
+          item.classList.remove('hidden');
+          anyVisible=true;
+        }else{
+          item.classList.add('hidden');
+        }
+      });
+      group.style.display=anyVisible?'':'none';
+    });
+  });
+
+  /* ── IntersectionObserver ── */
+  if(!prefersReduced){
+    const obs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}
+      });
+    },{threshold:0.15});
+    document.querySelectorAll('.step-card, .faq-item, .help-cta').forEach(el=>obs.observe(el));
+  }else{
+    document.querySelectorAll('.step-card, .faq-item, .help-cta').forEach(el=>el.classList.add('visible'));
+  }
+})();
+</script>
+</body>
+</html>

@@ -5,11 +5,21 @@
 import { state, saveState, $, el, api, showToast, money, daysBetween } from "./app.js";
 
 /* ── Deep clone helper ── */
+/**
+ * Deep clone an object via JSON serialization.
+ * @template T
+ * @param {T} obj - Object to clone
+ * @returns {T|null} - Deep cloned object or null
+ */
 export function jsonCopy(obj) {
   return obj ? JSON.parse(JSON.stringify(obj)) : null;
 }
 
 /* ── Visa requirements ── */
+/**
+ * Check and display visa requirements banner for a destination.
+ * @param {string} dest - Destination name
+ */
 export function checkVisaRequirements(dest) {
   const banner = document.getElementById("visaBanner");
   if (!dest || !banner) { if (banner) banner.classList.add("hidden"); return; }
@@ -26,6 +36,16 @@ export function checkVisaRequirements(dest) {
 }
 
 /* ── Add to itinerary (opens modal or adds directly) ── */
+/**
+ * Add an item directly to the itinerary on the first available day.
+ * @param {string} tag - Item category tag
+ * @param {string} title - Item title
+ * @param {number} [cost=0] - Cost amount
+ * @param {number|null} [lat=null] - Latitude coordinate
+ * @param {number|null} [lng=null] - Longitude coordinate
+ * @param {string} [timeSlot="Morning"] - Time slot (Morning|Afternoon|Evening|Night)
+ * @returns {boolean} - Whether the item was added
+ */
 export function addToItinerary(tag, title, cost = 0, lat = null, lng = null, timeSlot = "Morning") {
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
   if (!days.length) {
@@ -55,6 +75,14 @@ export function addToItinerary(tag, title, cost = 0, lat = null, lng = null, tim
 }
 
 /* ── Add to itinerary with day/slot picker modal ── */
+/**
+ * Show a modal to add an itinerary item with day/slot/cost selection.
+ * @param {string} tag - Item category tag
+ * @param {string} title - Item title
+ * @param {number} [cost=0] - Default cost amount
+ * @param {number|null} [lat=null] - Latitude coordinate
+ * @param {number|null} [lng=null] - Longitude coordinate
+ */
 export function addToItineraryPrompt(tag, title, cost = 0, lat = null, lng = null) {
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
   if (!days.length) {
@@ -124,6 +152,9 @@ export function addToItineraryPrompt(tag, title, cost = 0, lat = null, lng = nul
 }
 
 /* ── Save current trip to local vault ── */
+/**
+ * Save the current trip configuration to the saved trips list.
+ */
 export function saveCurrentTrip() {
   if (!state.trip.destName || !state.trip.departDate) {
     showToast("Configure a trip before saving.", "error");
@@ -147,6 +178,10 @@ export function saveCurrentTrip() {
 }
 
 /* ── Share current trip ── */
+/**
+ * Create a shareable link for the current trip and copy to clipboard.
+ * @returns {Promise<void>}
+ */
 export async function shareCurrentTrip() {
   if (!state.trip.destName || !state.trip.departDate) {
     showToast("Configure a trip before sharing.", "error");
@@ -170,6 +205,10 @@ export async function shareCurrentTrip() {
 }
 
 /* ── Track fare prompt ── */
+/**
+ * Prompt the user to set a fare price alert for the current route.
+ * @returns {Promise<void>}
+ */
 export async function trackFaresPrompt() {
   const t = state.trip;
   if (!t.fromCode || !t.toCode || !t.departDate) {
@@ -195,6 +234,9 @@ export async function trackFaresPrompt() {
 }
 
 /* ── Generate packing list ── */
+/**
+ * Generate a default packing list based on the current trip vibe.
+ */
 export function generatePackingList() {
   const defaults = {
     relaxed: ["Swimwear", "Sunscreen", "Sunglasses", "Sandals", "Beach Towel", "Light Shorts", "Hat"],

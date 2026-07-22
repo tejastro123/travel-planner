@@ -3,7 +3,7 @@
    Print View, Currency Converter
    ═══════════════════════════════════════════════════════════════════ */
 
-import { state, saveState, $, el, api, showToast, money, daysBetween, escapeHtml } from "./app.js";
+import { state, saveState, $, el, api, showToast, money, daysBetween, escapeHtml, showSkeleton, setBoard, emptyRow, errorRow } from "./app.js";
 
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -13,6 +13,10 @@ const PHOTO_DB_NAME = "getready-photos";
 const PHOTO_STORE = "journal";
 const PHOTO_DB_VERSION = 1;
 
+/**
+ * Open the IndexedDB photo journal database.
+ * @returns {Promise<IDBDatabase>}
+ */
 function openPhotoDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(PHOTO_DB_NAME, PHOTO_DB_VERSION);
@@ -27,6 +31,11 @@ function openPhotoDB() {
   });
 }
 
+/**
+ * Store a photo record in IndexedDB.
+ * @param {Object} photo - Photo record with id, day, dataUrl, caption, timestamp
+ * @returns {Promise<void>}
+ */
 async function idbPut(photo) {
   const db = await openPhotoDB();
   return new Promise((resolve, reject) => {
@@ -37,6 +46,11 @@ async function idbPut(photo) {
   });
 }
 
+/**
+ * Delete a photo record from IndexedDB by ID.
+ * @param {string} id - Photo record ID
+ * @returns {Promise<void>}
+ */
 async function idbDelete(id) {
   const db = await openPhotoDB();
   return new Promise((resolve, reject) => {
@@ -47,6 +61,10 @@ async function idbDelete(id) {
   });
 }
 
+/**
+ * Retrieve all photo records from IndexedDB.
+ * @returns {Promise<Array<Object>>}
+ */
 async function idbGetAll() {
   const db = await openPhotoDB();
   return new Promise((resolve, reject) => {
@@ -57,7 +75,10 @@ async function idbGetAll() {
   });
 }
 
-/** Load all photos from IndexedDB, grouped by day. */
+/**
+ * Load all photos from IndexedDB, grouped by day.
+ * @returns {Promise<Object<string, Array<Object>>>}
+ */
 async function loadPhotoJournalFromIDB() {
   try {
     const all = await idbGetAll();
@@ -76,6 +97,10 @@ async function loadPhotoJournalFromIDB() {
 /* ─────────────────────────────────────────────────────────────────────
    1. CALENDAR EXPORT (.ics / Google Calendar)
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the calendar export page with ICS/Google/Outlook export options.
+ * @param {Element} container - Page container element
+ */
 export function renderCalendarExport(container) {
   const itinerary = state.itinerary || {};
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
@@ -128,6 +153,10 @@ export function renderCalendarExport(container) {
   });
 }
 
+/**
+ * Render a preview of the calendar events in the specified container.
+ * @param {Element} container - Page container element
+ */
 function renderCalendarPreview(container) {
   const preview = container.querySelector("#calendarPreview");
   if (!preview) return;
@@ -161,6 +190,10 @@ function renderCalendarPreview(container) {
   });
 }
 
+/**
+ * Generate a webcal feed URL for the current trip.
+ * @param {Element} container - Page container element
+ */
 function generateCalendarFeedUrl(container) {
   const url = container.querySelector("#calendarFeedUrl");
   if (!url) return;
@@ -169,6 +202,10 @@ function generateCalendarFeedUrl(container) {
   url.value = `webcal://${window.location.host}/api/calendar/${tripId}.ics`;
 }
 
+/**
+ * Generate the ICS calendar file content from the itinerary.
+ * @returns {string} - ICS file content
+ */
 function generateICSContent() {
   const itinerary = state.itinerary || {};
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
@@ -206,6 +243,9 @@ function generateICSContent() {
   return ics.join("\r\n");
 }
 
+/**
+ * Download the itinerary as an ICS file.
+ */
 function exportAsICS() {
   const content = generateICSContent();
   const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
@@ -218,6 +258,9 @@ function exportAsICS() {
   showToast("Calendar file downloaded!", "success");
 }
 
+/**
+ * Open Google Calendar with trip event details.
+ */
 function exportToGoogleCalendar() {
   const itinerary = state.itinerary || {};
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
@@ -252,6 +295,9 @@ function exportToGoogleCalendar() {
   showToast("Opening Google Calendar...", "info");
 }
 
+/**
+ * Open Outlook Calendar with trip event details.
+ */
 function exportToOutlook() {
   const itinerary = state.itinerary || {};
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
@@ -292,6 +338,11 @@ let tripMap = null;
 let tripMarkers = [];
 let tripRouteLine = null;
 
+/**
+ * Render the interactive trip map with markers for itinerary and saved places.
+ * @param {Element} container - Page container element
+ * @returns {Function} - Cleanup function that removes the map
+ */
 export function renderTripMap(container) {
   container.innerHTML = `
     <div class="page-header">
@@ -336,6 +387,10 @@ export function renderTripMap(container) {
   return () => { if (tripMap) { tripMap.remove(); tripMap = null; } };
 }
 
+/**
+ * Initialize the Leaflet map instance and add markers.
+ * @param {Element} container - Page container element
+ */
 function initTripMap(container) {
   const mapEl = container.querySelector("#tripMapEl");
   if (!mapEl || tripMap) return;
@@ -352,6 +407,9 @@ function initTripMap(container) {
   fitAllMarkers();
 }
 
+/**
+ * Add circle markers for each itinerary item on the map.
+ */
 function addItineraryMarkers() {
   if (!tripMap) return;
   const itinerary = state.itinerary || {};
@@ -399,6 +457,9 @@ function addItineraryMarkers() {
   });
 }
 
+/**
+ * Add markers for each saved place on the map.
+ */
 function addSavedPlaceMarkers() {
   if (!tripMap) return;
   const places = state.savedPlaces || [];
@@ -432,6 +493,11 @@ function addSavedPlaceMarkers() {
   });
 }
 
+/**
+ * Get approximate coordinates for a known destination.
+ * @param {string} dest - Destination name (lowercase)
+ * @returns {{lat: number, lng: number}|null}
+ */
 function getApproxCoords(dest) {
   const coords = {
     "singapore": { lat: 1.3521, lng: 103.8198 },
@@ -456,12 +522,18 @@ function getApproxCoords(dest) {
   return null;
 }
 
+/**
+ * Zoom the map to fit all markers within view.
+ */
 function fitAllMarkers() {
   if (!tripMap || !tripMarkers.length) return;
   const group = L.featureGroup(tripMarkers);
   tripMap.fitBounds(group.getBounds().pad(0.1));
 }
 
+/**
+ * Toggle the route line connecting all markers on the map.
+ */
 function toggleRoute() {
   if (!tripMap) return;
 
@@ -488,6 +560,9 @@ function toggleRoute() {
   }
 }
 
+/**
+ * Toggle open/close all marker popups (labels).
+ */
 function toggleLabels() {
   tripMarkers.forEach(m => {
     if (m.getPopup() && m.isPopupOpen()) {
@@ -498,6 +573,11 @@ function toggleLabels() {
   });
 }
 
+/**
+ * Filter map markers by type (all, itinerary, places).
+ * @param {string} filter - Filter value (all|itinerary|places)
+ * @param {Element} container - Page container element
+ */
 function filterMapItems(filter, container) {
   tripMarkers.forEach(m => {
     if (filter === "all") {
@@ -512,6 +592,10 @@ function filterMapItems(filter, container) {
   });
 }
 
+/**
+ * Render the itinerary and saved places sidebar lists.
+ * @param {Element} container - Page container element
+ */
 function renderMapLists(container) {
   const itineraryList = container.querySelector("#mapItineraryList");
   const placesList = container.querySelector("#mapPlacesList");
@@ -551,7 +635,13 @@ function renderMapLists(container) {
 /* ─────────────────────────────────────────────────────────────────────
    3. PHOTO JOURNAL
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the photo journal page with upload and grid display.
+ * @param {Element} container - Page container element
+ * @returns {Promise<void>}
+ */
 export async function renderPhotoJournal(container) {
+  container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">Loading photo journal...</div>';
   const photos = await loadPhotoJournalFromIDB();
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
 
@@ -586,6 +676,11 @@ export async function renderPhotoJournal(container) {
   });
 }
 
+/**
+ * Handle photo file upload and save to IndexedDB.
+ * @param {Event} e - File input change event
+ * @param {Element} container - Page container element
+ */
 function handlePhotoUpload(e, container) {
   const files = Array.from(e.target.files);
   if (!files.length) return;
@@ -621,6 +716,12 @@ function handlePhotoUpload(e, container) {
   if (captionInput) captionInput.value = "";
 }
 
+/**
+ * Render the photo grid grouped by day.
+ * @param {Element} container - Page container element
+ * @param {Object<string, Array<Object>>} [photos] - Photos grouped by day
+ * @returns {Promise<void>}
+ */
 async function renderPhotoGrid(container, photos) {
   const grid = container.querySelector("#photoJournalGrid");
   if (!grid) return;
@@ -677,6 +778,10 @@ async function renderPhotoGrid(container, photos) {
 /* ─────────────────────────────────────────────────────────────────────
    4. PRINT-FRIENDLY ITINERARY
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the print-friendly itinerary page with preview and PDF options.
+ * @param {Element} container - Page container element
+ */
 export function renderPrintItinerary(container) {
   const itinerary = state.itinerary || {};
   const days = daysBetween(state.trip.departDate, state.trip.returnDate);
@@ -735,6 +840,10 @@ export function renderPrintItinerary(container) {
   });
 }
 
+/**
+ * Render the printable itinerary content with budget summary.
+ * @param {Element} container - Page container element
+ */
 function renderPrintContent(container) {
   const content = container.querySelector("#printContent");
   if (!content) return;
@@ -806,6 +915,9 @@ function renderPrintContent(container) {
 /* ─────────────────────────────────────────────────────────────────────
    5. CURRENCY CONVERTER WIDGET
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Initialize the currency converter widget in the navbar.
+ */
 export function initCurrencyConverter() {
   // Add to header
   const actions = $(".navbar-actions");
@@ -910,7 +1022,13 @@ export function initCurrencyConverter() {
   detectDestinationCurrency();
 }
 
+/**
+ * Auto-detect the destination currency based on trip destination and update the widget.
+ * @returns {Promise<void>}
+ */
 async function detectDestinationCurrency() {
+  const curResult = $("#currencyResult");
+  if (curResult) curResult.textContent = "Loading...";
   const dest = (state.trip.destName || "").toLowerCase();
   const currencyMap = {
     "singapore": "SGD", "bali": "IDR", "indonesia": "IDR", "paris": "EUR", "france": "EUR",
@@ -930,6 +1048,10 @@ async function detectDestinationCurrency() {
   }
 }
 
+/**
+ * Render the full currency converter page.
+ * @param {Element} container - Page container element
+ */
 export function renderCurrencyPage(container) {
   container.innerHTML = `
     <div class="page-header">
@@ -1056,9 +1178,14 @@ export function renderCurrencyPage(container) {
   convert();
 
   // Quick reference rates
-  renderQuickRates(container);
+  renderQuickRates(container).catch(() => showToast("Failed to load quick rates.", "error"));
 }
 
+/**
+ * Render quick reference exchange rate cards.
+ * @param {Element} container - Page container element
+ * @returns {Promise<void>}
+ */
 async function renderQuickRates(container) {
   const quickRates = container.querySelector("#quickRates");
   if (!quickRates) return;
@@ -1069,13 +1196,19 @@ async function renderQuickRates(container) {
     ["USD", "THB"], ["USD", "AED"], ["USD", "CHF"], ["USD", "CNY"]
   ];
 
-  quickRates.innerHTML = "";
+  quickRates.innerHTML = pairs.map(() => `
+    <div style="padding:var(--sp-3);background:var(--bg-secondary);border-radius:var(--radius);text-align:center;">
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">Loading...</div>
+      <div class="skeleton-line" style="width:60%;height:16px;margin:4px auto 0;"></div>
+    </div>
+  `).join('');
   const results = await Promise.allSettled(
     pairs.map(([from, to]) =>
       api("/api/currency/convert", { from_currency: from, to_currency: to })
         .then(data => ({ from, to, rate: data.rate }))
     )
   );
+  quickRates.innerHTML = "";
   results.forEach(r => {
     if (r.status === "fulfilled") {
       const { from, to, rate } = r.value;
@@ -1087,12 +1220,7 @@ async function renderQuickRates(container) {
       `));
     } else {
       const [from, to] = pairs[results.indexOf(r)];
-      quickRates.appendChild(el(`
-        <div style="padding:var(--sp-3);background:var(--bg-secondary);border-radius:var(--radius);text-align:center;">
-          <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">${from} → ${to}</div>
-          <div style="font-family:var(--font-display);font-size:16px;color:var(--text-muted);margin-top:4px;">—</div>
-        </div>
-      `));
+      quickRates.appendChild(errorRow(`Rate unavailable for ${from} → ${to}`));
     }
   });
 }

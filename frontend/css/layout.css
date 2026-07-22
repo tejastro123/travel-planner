@@ -3,6 +3,10 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ── Navbar ── */
+.navbar-hidden .navbar { display: none; }
+.navbar-hidden .bottom-nav { display: none; }
+.navbar-hidden .page-shell { padding-top: 0; }
+
 .navbar {
   position: sticky;
   top: 0;
@@ -570,6 +574,12 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+/* ── Page entrance variants ── */
+.page-enter-left { animation: slideInLeft 0.4s var(--ease-out-expo) forwards; }
+.page-enter-right { animation: slideInRight 0.4s var(--ease-out-expo) forwards; }
+.page-enter-scale { animation: scaleUp 0.35s var(--ease-spring) forwards; }
+.page-enter-blur { animation: blurFadeIn 0.5s var(--ease-out-expo) forwards; }
 
 @media (max-width: 900px) {
   .home-layout { grid-template-columns: 1fr; }

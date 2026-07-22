@@ -10,6 +10,10 @@ let isListening = false;
 let recognition = null;
 
 /* ── Chat Panel HTML ── */
+/**
+ * Get the HTML template for the chat panel.
+ * @returns {string} - Chat panel HTML string
+ */
 export function getChatHTML() {
   return `
     <div class="chat-fab" id="chatFab" title="AI Travel Assistant">
@@ -61,6 +65,10 @@ export function getChatHTML() {
 }
 
 /* ── Chat Panel CSS ── */
+/**
+ * Get the CSS styles for the chat panel.
+ * @returns {string} - Chat panel CSS string
+ */
 export function getChatCSS() {
   return `
     .chat-fab {
@@ -441,6 +449,10 @@ export function getChatCSS() {
 }
 
 /* ── Chat Logic ── */
+/**
+ * Initialize the AI travel assistant chat panel.
+ * @param {Element} container - Container element to attach the chat to (typically body)
+ */
 export function initChat(container) {
   // Inject CSS
   if (!document.getElementById("chatStyles")) {
@@ -467,6 +479,9 @@ export function initChat(container) {
   bindChatEvents();
 }
 
+/**
+ * Bind all chat panel DOM events.
+ */
 function bindChatEvents() {
   const fab = $("#chatFab");
   const panel = $("#chatPanel");
@@ -536,6 +551,9 @@ function bindChatEvents() {
   bindQuickActions();
 }
 
+/**
+ * Bind click events to quick action buttons in the chat welcome.
+ */
 function bindQuickActions() {
   $all(".chat-quick-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -549,6 +567,9 @@ function bindQuickActions() {
   });
 }
 
+/**
+ * Render saved chat history from localStorage.
+ */
 function renderChatHistory() {
   const messages = $("#chatMessages");
   if (!messages || !chatHistory.length) return;
@@ -564,6 +585,13 @@ function renderChatHistory() {
   scrollToBottom();
 }
 
+/**
+ * Append a message bubble to the chat.
+ * @param {string} role - Message role (user|assistant)
+ * @param {string} content - Message text content
+ * @param {boolean} [animate=true] - Whether to animate the message in
+ * @returns {Element} - The message element
+ */
 function appendMessage(role, content, animate = true) {
   const messages = $("#chatMessages");
   if (!messages) return;
@@ -588,6 +616,11 @@ function appendMessage(role, content, animate = true) {
   return msgEl;
 }
 
+/**
+ * Append a tool call result summary to the chat.
+ * @param {string} toolName - Name of the tool called
+ * @param {Object} result - Tool result data
+ */
 function appendToolResult(toolName, result) {
   const messages = $("#chatMessages");
   if (!messages) return;
@@ -623,6 +656,10 @@ function appendToolResult(toolName, result) {
   }
 }
 
+/**
+ * Append contextual action buttons below the last assistant message.
+ * @param {Array<{label: string, primary?: boolean, callback: Function}>} actions - Action button configs
+ */
 function appendActionButtons(actions) {
   const messages = $("#chatMessages");
   if (!messages || !actions.length) return;
@@ -644,6 +681,9 @@ function appendActionButtons(actions) {
   lastMsg.appendChild(actionsEl);
 }
 
+/**
+ * Show the typing indicator in the chat.
+ */
 function showTypingIndicator() {
   const messages = $("#chatMessages");
   if (!messages) return;
@@ -662,11 +702,17 @@ function showTypingIndicator() {
   scrollToBottom();
 }
 
+/**
+ * Remove the typing indicator from the chat.
+ */
 function removeTypingIndicator() {
   const typing = $("#chatTyping");
   if (typing) typing.remove();
 }
 
+/**
+ * Scroll the chat messages container to the bottom.
+ */
 function scrollToBottom() {
   const messages = $("#chatMessages");
   if (messages) {
@@ -674,12 +720,20 @@ function scrollToBottom() {
   }
 }
 
+/**
+ * Set the chat status text.
+ * @param {string} text - Status message
+ */
 function setStatus(text) {
   const status = $("#chatStatus");
   if (status) status.textContent = text;
 }
 
 /* ── Send Message ── */
+/**
+ * Send a chat message to the AI assistant API.
+ * @returns {Promise<void>}
+ */
 async function sendMessage() {
   const input = $("#chatInput");
   if (!input) return;
@@ -747,6 +801,10 @@ async function sendMessage() {
 }
 
 /* ── Itinerary Modifications ── */
+/**
+ * Handle adding an item to the itinerary from a chat tool call.
+ * @param {Object} result - Tool result with day, title, tag, cost, time_of_day
+ */
 function handleItineraryAdd(result) {
   const day = result.day;
   if (!state.itinerary[day]) {
@@ -767,6 +825,10 @@ function handleItineraryAdd(result) {
   showToast(`Added "${result.title}" to ${day}`, "success");
 }
 
+/**
+ * Handle removing an item from the itinerary from a chat tool call.
+ * @param {Object} result - Tool result with day and title
+ */
 function handleItineraryRemove(result) {
   const day = result.day;
   if (state.itinerary[day]) {
@@ -779,6 +841,12 @@ function handleItineraryRemove(result) {
 }
 
 /* ── Contextual Actions ── */
+/**
+ * Generate contextual action buttons based on chat response content.
+ * @param {string} response - Assistant response text
+ * @param {string} userMsg - User message text
+ * @returns {Array<{label: string, primary?: boolean, callback: Function}>}
+ */
 function getContextualActions(response, userMsg) {
   const actions = [];
   const lower = (response + " " + userMsg).toLowerCase();
@@ -810,6 +878,9 @@ function getContextualActions(response, userMsg) {
 }
 
 /* ── Voice Input ── */
+/**
+ * Toggle voice input on/off using the Web Speech API.
+ */
 function toggleVoiceInput() {
   if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
     showToast("Voice input is not supported in this browser", "error");
@@ -859,6 +930,9 @@ function toggleVoiceInput() {
   recognition.start();
 }
 
+/**
+ * Stop voice input and clean up the speech recognition instance.
+ */
 function stopVoiceInput() {
   isListening = false;
   const voiceBtn = $("#chatVoiceBtn");
@@ -871,12 +945,20 @@ function stopVoiceInput() {
 }
 
 /* ── Helpers ── */
+/**
+ * Persist chat history to localStorage (last 50 messages).
+ */
 function saveChatHistory() {
   // Keep last 50 messages to avoid localStorage bloat
   const toSave = chatHistory.slice(-50);
   localStorage.setItem("getready-chat-history", JSON.stringify(toSave));
 }
 
+/**
+ * Format text with basic Markdown (bold, italic, code, newlines).
+ * @param {string} text - Raw text input
+ * @returns {string} - HTML-formatted text
+ */
 function formatMarkdown(text) {
   if (!text) return "";
   // First escape HTML to prevent injection

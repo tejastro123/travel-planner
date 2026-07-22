@@ -5,13 +5,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>GetReady — Trip Planner</title>
+  <script>try{var s=localStorage.getItem('getready-settings');var t=s?JSON.parse(s):{};var theme=t.theme||'dark';document.documentElement.className=theme==='light'?'light-theme':'dark-theme';if(t.highContrast)document.documentElement.classList.add('high-contrast')}catch(e){document.documentElement.className='dark-theme'}</script>
   <meta name="description"
     content="Plan your perfect trip with GetReady — flights, stays, explore, itinerary, budget, all in one place.">
   <meta name="theme-color" content="#E8600A">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GetReady">
   <meta name="color-scheme" content="dark light">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GetReady — Trip Planner">
+  <meta property="og:description" content="Plan your perfect trip with GetReady — flights, stays, explore, itinerary, budget, all in one place.">
+  <meta property="og:url" content="https://getready-trip-planner.app/">
+  <meta property="og:site_name" content="GetReady Trip Planner">
+  <meta property="og:image" content="/icons/icon-512.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GetReady — Trip Planner">
+  <meta name="twitter:description" content="Plan your perfect trip with GetReady — flights, stays, explore, itinerary, budget, all in one place.">
+  <meta name="twitter:image" content="/icons/icon-512.svg">
 
   <!-- Font preconnect -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,10 +37,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
   <!-- App CSS -->
-  <link rel="stylesheet" href="/css/design-tokens.css?v=12">
-  <link rel="stylesheet" href="/css/layout.css?v=12">
-  <link rel="stylesheet" href="/css/components.css?v=12">
-  <link rel="stylesheet" href="/css/pages.css?v=12">
+  <link rel="stylesheet" href="/css/design-tokens.css?v=15">
+  <link rel="stylesheet" href="/css/layout.css?v=15">
+  <link rel="stylesheet" href="/css/components.css?v=15">
+  <link rel="stylesheet" href="/css/pages.css?v=15">
 
   <!-- PWA -->
   <link rel="manifest" href="/manifest.json">
@@ -35,9 +49,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').then(reg => {
-        console.log('SW registered:', reg.scope);
-      }).catch(err => console.warn('SW registration failed:', err));
+      navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));
     }
   </script>
 </head>
@@ -49,7 +61,7 @@
 
   <!-- ═══ Navbar ═══ -->
   <nav class="navbar" aria-label="Main navigation">
-    <a class="navbar-brand" href="/" data-nav="/">
+    <a class="navbar-brand" href="/home" data-nav="/home">
       <span class="brand-icon" aria-hidden="true">✈</span>
       <div>
         <span class="brand-text">GetReady</span>
@@ -62,20 +74,43 @@
     </button>
 
     <div class="navbar-links" role="menubar">
-      <a class="nav-link" data-route="/" href="/" role="menuitem"><span class="icon" aria-hidden="true">🏠</span> Home</a>
-      <a class="nav-link" data-route="/flights" href="/flights" role="menuitem"><span class="icon" aria-hidden="true">✈️</span> Flights</a>
-      <a class="nav-link" data-route="/stays" href="/stays" role="menuitem"><span class="icon" aria-hidden="true">🏨</span> Stays</a>
-      <a class="nav-link" data-route="/explore" href="/explore" role="menuitem"><span class="icon" aria-hidden="true">🗺️</span> Explore</a>
-      <a class="nav-link" data-route="/events" href="/events" role="menuitem"><span class="icon" aria-hidden="true">🎉</span> Events</a>
-      <a class="nav-link" data-route="/itinerary" href="/itinerary" role="menuitem"><span class="icon" aria-hidden="true">📋</span> Itinerary</a>
-      <a class="nav-link" data-route="/budget" href="/budget" role="menuitem"><span class="icon" aria-hidden="true">💰</span> Budget</a>
-      <a class="nav-link" data-route="/more" href="/more" role="menuitem"><span class="icon" aria-hidden="true">🧰</span> More</a>
+      <a class="nav-link" data-route="/home" href="/home" role="menuitem"><span class="icon" aria-hidden="true">🏠</span> Home</a>
+      <a class="nav-link" data-route="/home/flights" href="/home/flights" role="menuitem"><span class="icon" aria-hidden="true">✈️</span> Flights</a>
+      <a class="nav-link" data-route="/home/stays" href="/home/stays" role="menuitem"><span class="icon" aria-hidden="true">🏨</span> Stays</a>
+      <a class="nav-link" data-route="/home/explore" href="/home/explore" role="menuitem"><span class="icon" aria-hidden="true">🗺️</span> Explore</a>
+      <a class="nav-link" data-route="/home/events" href="/home/events" role="menuitem"><span class="icon" aria-hidden="true">🎉</span> Events</a>
+      <a class="nav-link" data-route="/home/itinerary" href="/home/itinerary" role="menuitem"><span class="icon" aria-hidden="true">📋</span> Itinerary</a>
+      <a class="nav-link" data-route="/home/budget" href="/home/budget" role="menuitem"><span class="icon" aria-hidden="true">💰</span> Budget</a>
+      <a class="nav-link" data-route="/home/more" href="/home/more" role="menuitem"><span class="icon" aria-hidden="true">🧰</span> More</a>
     </div>
 
     <div class="navbar-actions">
       <div class="widget-pill hidden" id="weatherWidget" aria-live="polite"></div>
       <div class="widget-pill hidden" id="countdownWidget" aria-live="polite"></div>
       <button class="btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light theme">☀️ / 🌙</button>
+      <div class="user-menu" id="userMenu" style="display:none;">
+        <button class="btn-icon" id="userMenuBtn" title="Account">
+          <span id="userAvatar" class="user-avatar">👤</span>
+        </button>
+        <div class="user-dropdown" id="userDropdown">
+          <div class="dropdown-header" id="dropdownUserInfo">
+            <span class="dropdown-name">User</span>
+            <span class="dropdown-email">email</span>
+          </div>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item" href="/home" data-nav="/home">Dashboard</a>
+          <a class="dropdown-item" href="/home/trips" data-nav="/home/trips">My Trips</a>
+          <a class="dropdown-item" href="/home/profile" data-nav="/home/profile">Profile</a>
+          <a class="dropdown-item" href="/home/settings" data-nav="/home/settings">Settings</a>
+          <a class="dropdown-item" href="/home/stats" data-nav="/home/stats">Travel Stats</a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="logoutBtn">Sign Out</button>
+        </div>
+      </div>
+      <div class="auth-buttons" id="authButtons">
+        <a class="btn btn-sm btn-ghost" href="/login" data-nav="/login">Sign In</a>
+        <a class="btn btn-sm btn-primary" href="/register" data-nav="/register">Sign Up</a>
+      </div>
       <span class="status-dot" id="apiStatusDot" title="API status" role="status" aria-label="API connection status"></span>
     </div>
   </nav>
@@ -88,14 +123,14 @@
         <span class="brand-text">GetReady</span>
         <button class="drawer-close" id="drawerClose" aria-label="Close navigation">&times;</button>
       </div>
-      <a class="nav-drawer-link" data-route="/" href="/"><span class="icon" aria-hidden="true">🏠</span> Home</a>
-      <a class="nav-drawer-link" data-route="/flights" href="/flights"><span class="icon" aria-hidden="true">✈️</span> Flights</a>
-      <a class="nav-drawer-link" data-route="/stays" href="/stays"><span class="icon" aria-hidden="true">🏨</span> Stays</a>
-      <a class="nav-drawer-link" data-route="/explore" href="/explore"><span class="icon" aria-hidden="true">🗺️</span> Explore</a>
-      <a class="nav-drawer-link" data-route="/events" href="/events"><span class="icon" aria-hidden="true">🎉</span> Events</a>
-      <a class="nav-drawer-link" data-route="/itinerary" href="/itinerary"><span class="icon" aria-hidden="true">📋</span> Itinerary</a>
-      <a class="nav-drawer-link" data-route="/budget" href="/budget"><span class="icon" aria-hidden="true">💰</span> Budget</a>
-      <a class="nav-drawer-link" data-route="/more" href="/more"><span class="icon" aria-hidden="true">🧰</span> More</a>
+      <a class="nav-drawer-link" data-route="/home" href="/home"><span class="icon" aria-hidden="true">🏠</span> Home</a>
+      <a class="nav-drawer-link" data-route="/home/flights" href="/home/flights"><span class="icon" aria-hidden="true">✈️</span> Flights</a>
+      <a class="nav-drawer-link" data-route="/home/stays" href="/home/stays"><span class="icon" aria-hidden="true">🏨</span> Stays</a>
+      <a class="nav-drawer-link" data-route="/home/explore" href="/home/explore"><span class="icon" aria-hidden="true">🗺️</span> Explore</a>
+      <a class="nav-drawer-link" data-route="/home/events" href="/home/events"><span class="icon" aria-hidden="true">🎉</span> Events</a>
+      <a class="nav-drawer-link" data-route="/home/itinerary" href="/home/itinerary"><span class="icon" aria-hidden="true">📋</span> Itinerary</a>
+      <a class="nav-drawer-link" data-route="/home/budget" href="/home/budget"><span class="icon" aria-hidden="true">💰</span> Budget</a>
+      <a class="nav-drawer-link" data-route="/home/more" href="/home/more"><span class="icon" aria-hidden="true">🧰</span> More</a>
       <div style="flex:1;"></div>
       <div
         style="padding:var(--sp-4);border-top:1.5px solid var(--border);font-size:12px;color:var(--text-muted);text-align:center;">
@@ -114,19 +149,19 @@
 
   <!-- ═══ Mobile Bottom Nav ═══ -->
   <nav class="bottom-nav" id="bottomNav" aria-label="Mobile navigation">
-    <a class="bottom-nav-item" data-route="/" href="/" aria-label="Home">
+    <a class="bottom-nav-item" data-route="/home" href="/home" aria-label="Home">
       <span class="bottom-nav-icon" aria-hidden="true">🏠</span>
       <span class="bottom-nav-label">Home</span>
     </a>
-    <a class="bottom-nav-item" data-route="/flights" href="/flights" aria-label="Flights">
+    <a class="bottom-nav-item" data-route="/home/flights" href="/home/flights" aria-label="Flights">
       <span class="bottom-nav-icon" aria-hidden="true">✈️</span>
       <span class="bottom-nav-label">Flights</span>
     </a>
-    <a class="bottom-nav-item" data-route="/itinerary" href="/itinerary" aria-label="Itinerary">
+    <a class="bottom-nav-item" data-route="/home/itinerary" href="/home/itinerary" aria-label="Itinerary">
       <span class="bottom-nav-icon" aria-hidden="true">📋</span>
       <span class="bottom-nav-label">Itinerary</span>
     </a>
-    <a class="bottom-nav-item" data-route="/budget" href="/budget" aria-label="Budget">
+    <a class="bottom-nav-item" data-route="/home/budget" href="/home/budget" aria-label="Budget">
       <span class="bottom-nav-icon" aria-hidden="true">💰</span>
       <span class="bottom-nav-label">Budget</span>
     </a>
@@ -141,9 +176,9 @@
 
   <!-- Leaflet + App -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="/js/app.js?v=12"></script>
+  <script type="module" src="/js/app.js?v=15"></script>
   <script type="module">
-    import { initApp } from "/js/app.js?v=12";
+    import { initApp } from "/js/app.js?v=15";
     document.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>

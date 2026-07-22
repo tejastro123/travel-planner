@@ -105,13 +105,13 @@ export async function init(container) {
       <div>
         <h2 style="font-family:var(--font-display);margin-bottom:var(--sp-4);">Explore Features</h2>
         <div class="feature-grid">
-          <a class="feature-card" data-nav="/flights"><span class="feature-icon">✈️</span><h3>Flights</h3><p>Search and compare flights with carbon tracking</p></a>
-          <a class="feature-card" data-nav="/stays"><span class="feature-icon">🏨</span><h3>Stays</h3><p>Hotels and rentals sorted by price or rating</p></a>
-          <a class="feature-card" data-nav="/explore"><span class="feature-icon">🗺️</span><h3>Explore</h3><p>Restaurants, museums, and activities on a map</p></a>
-          <a class="feature-card" data-nav="/events"><span class="feature-icon">🎉</span><h3>Events</h3><p>Concerts, festivals, and local happenings</p></a>
-          <a class="feature-card" data-nav="/itinerary"><span class="feature-icon">📋</span><h3>Itinerary</h3><p>Day-by-day planner with drag-and-drop</p></a>
-          <a class="feature-card" data-nav="/budget"><span class="feature-icon">💰</span><h3>Budget</h3><p>Track costs and split expenses with friends</p></a>
-          <a class="feature-card" data-nav="/more"><span class="feature-icon">🧰</span><h3>More Tools</h3><p>Directions, trends, packing, flight tracker</p></a>
+          <a class="feature-card" data-nav="/home/flights"><span class="feature-icon">✈️</span><h3>Flights</h3><p>Search and compare flights with carbon tracking</p></a>
+          <a class="feature-card" data-nav="/home/stays"><span class="feature-icon">🏨</span><h3>Stays</h3><p>Hotels and rentals sorted by price or rating</p></a>
+          <a class="feature-card" data-nav="/home/explore"><span class="feature-icon">🗺️</span><h3>Explore</h3><p>Restaurants, museums, and activities on a map</p></a>
+          <a class="feature-card" data-nav="/home/events"><span class="feature-icon">🎉</span><h3>Events</h3><p>Concerts, festivals, and local happenings</p></a>
+          <a class="feature-card" data-nav="/home/itinerary"><span class="feature-icon">📋</span><h3>Itinerary</h3><p>Day-by-day planner with drag-and-drop</p></a>
+          <a class="feature-card" data-nav="/home/budget"><span class="feature-icon">💰</span><h3>Budget</h3><p>Track costs and split expenses with friends</p></a>
+          <a class="feature-card" data-nav="/home/more"><span class="feature-icon">🧰</span><h3>More Tools</h3><p>Directions, trends, packing, flight tracker</p></a>
         </div>
       </div>
     </div>
@@ -240,14 +240,14 @@ function renderSavedTrips() {
       state.selectedFlight = s.selectedFlight;
       state.selectedHotel = s.selectedHotel;
       state.itinerary = s.itinerary || {};
-      saveState(); hydrateForm(); navigateTo("/flights");
+      saveState(); hydrateForm(); navigateTo("/home/flights");
     });
     list.appendChild(row);
   });
 }
 
 function bindEvents() {
-  const doSearch = () => { readForm(); navigateTo("/flights"); };
+  const doSearch = () => { readForm(); navigateTo("/home/flights"); };
   $("#searchBtn")?.addEventListener("click", doSearch);
   $("#homeSearchBtn")?.addEventListener("click", doSearch);
   $("#homeNewBtn")?.addEventListener("click", () => { $("#onboardingModal")?.classList.add("active"); });
@@ -265,7 +265,7 @@ function bindEvents() {
 
   // Templates
   $all("[data-tpl]").forEach(btn => {
-    btn.addEventListener("click", () => { loadTemplate(btn.dataset.tpl); navigateTo("/flights"); });
+    btn.addEventListener("click", () => { loadTemplate(btn.dataset.tpl); navigateTo("/home/flights"); });
   });
 
   // Onboarding
@@ -301,7 +301,7 @@ function bindEvents() {
     state.trip.travelers = parseInt($("#onboardTravelers")?.value, 10) || 2;
     saveState(); hydrateForm();
     $("#onboardingModal")?.classList.remove("active");
-    navigateTo("/flights");
+    navigateTo("/home/flights");
   });
 }
 

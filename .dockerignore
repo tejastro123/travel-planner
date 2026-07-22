@@ -1,0 +1,15 @@
+__pycache__
+.git
+.gitignore
+.github
+.venv
+node_modules
+.env
+.env.example
+Dockerfile
+.dockerignore
+.gitattributes
+.pytest_cache
+*.md
+*.ps1
+*.bat

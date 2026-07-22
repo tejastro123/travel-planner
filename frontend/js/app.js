@@ -29,6 +29,8 @@
  * @property {number|null} baseFlightPrice - Base flight price used for fare tracking
  */
 
+import { loadAuth, isLoggedIn, currentUser, logout } from "./auth.js";
+
 const STORAGE_KEY = "getready-trip-state-v3";
 
 /** @type {AppState} */
@@ -43,7 +45,19 @@ export const state = {
   currency: "USD",
   currencyRate: 1.0,
   theme: "dark",
-  baseFlightPrice: null
+  baseFlightPrice: null,
+  profile: {
+    name: "", email: "", phone: "", dob: "", gender: "",
+    travelers: [],
+    addresses: [],
+    loyalty: []
+  },
+  settings: {
+    currency: "USD", distanceUnit: "km", tempUnit: "C", timezone: "", language: "en",
+    defaultVibe: "relaxed", homeAirport: "",
+    notifications: { email: { bookings: true, priceAlerts: true, tips: false, newsletter: false }, push: { priceDrops: true, gateChanges: false, delays: true, checkin: true }, sms: { urgent: true } },
+    theme: "dark", highContrast: false, fontSize: "medium", compactMode: false
+  }
 };
 
 /** @type {Array<Object>} */
@@ -76,6 +90,7 @@ export function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) Object.assign(state, JSON.parse(raw));
   } catch(e) {}
+  loadProfileSettings();
 }
 
 let _captureSnapshot = null;
@@ -88,12 +103,52 @@ export function setCaptureSnapshot(fn) { _captureSnapshot = fn; }
 /**
  * Persist current state to localStorage with debounce.
  */
+async function _syncTripsApi() {
+  try {
+    const token = localStorage.getItem("getready-auth-token");
+    if (!token || !state.savedTrips?.length) return;
+    for (const trip of state.savedTrips) {
+      await fetch("/api/trips", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ id: trip.id, name: trip.name, trip_data: trip }),
+      });
+    }
+  } catch(e) { console.warn("Trip sync failed:", e); }
+}
+
 export function saveState() {
   if (_saveTimer) clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     if (_captureSnapshot) _captureSnapshot();
+    localStorage.setItem("getready-profile", JSON.stringify(state.profile));
+    localStorage.setItem("getready-settings", JSON.stringify(state.settings));
+    _syncTripsApi();
   }, 150);
+}
+
+export async function loadTripsFromApi() {
+  const token = localStorage.getItem("getready-auth-token");
+  if (!token) return;
+  try {
+    const r = await fetch("/api/trips", { headers: { "Authorization": `Bearer ${token}` } });
+    if (!r.ok) return;
+    const trips = await r.json();
+    if (trips.length) {
+      state.savedTrips = trips.map(t => t.trip_data);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch(e) { console.warn("Load trips failed:", e); }
+}
+
+function loadProfileSettings() {
+  try {
+    const p = localStorage.getItem("getready-profile");
+    if (p) Object.assign(state.profile, JSON.parse(p));
+    const s = localStorage.getItem("getready-settings");
+    if (s) Object.assign(state.settings, JSON.parse(s));
+  } catch(e) {}
 }
 
 /* ── DOM helpers ── */
@@ -122,6 +177,21 @@ export function el(html) {
 }
 
 /**
+ * Generate a UUID v4 string with a crypto.randomUUID() polyfill.
+ * @returns {string} - UUID v4 string
+ */
+export function uid() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+// Replace crypto.randomUUID() with uid() across page modules for browser compatibility.
+
+export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+/**
  * Escape HTML entities in a string.
  * @param {*} str - Input value
  * @returns {string} - Escaped HTML string
@@ -136,6 +206,12 @@ export function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
+/**
+ * Format a number as currency with symbol.
+ * @param {number} n - Amount
+ * @param {string} [currency="USD"] - Currency code
+ * @returns {string} - Formatted currency string
+ */
 export function money(n, currency = "USD") {
   if (n === null || n === undefined || isNaN(n)) return "\u2014";
   let val = n;
@@ -144,6 +220,12 @@ export function money(n, currency = "USD") {
   return (symbols[currency] || currency + " ") + Number(val).toLocaleString(undefined, { maximumFractionDigits: 0 });
 }
 
+/**
+ * Generate an array of date strings between start and end (inclusive).
+ * @param {string} start - Start date (YYYY-MM-DD)
+ * @param {string} [end] - End date (YYYY-MM-DD)
+ * @returns {string[]} - Array of date strings
+ */
 export function daysBetween(start, end) {
   const out = [];
   if (!start) return out;
@@ -155,6 +237,12 @@ export function daysBetween(start, end) {
   return out;
 }
 
+/**
+ * Add days to a date string.
+ * @param {string} dateStr - Base date (YYYY-MM-DD)
+ * @param {number} n - Number of days to add
+ * @returns {string} - New date string (YYYY-MM-DD)
+ */
 export function addDays(dateStr, n) {
   const d = new Date(dateStr + "T00:00:00");
   d.setDate(d.getDate() + n);
@@ -162,6 +250,11 @@ export function addDays(dateStr, n) {
 }
 
 /* ── Toast ── */
+/**
+ * Show a toast notification.
+ * @param {string} message - Toast message
+ * @param {string} [type="success"] - Toast type (success|error|info)
+ */
 export function showToast(message, type = "success") {
   const container = $("#toastContainer");
   if (!container) return;
@@ -172,6 +265,14 @@ export function showToast(message, type = "success") {
 }
 
 /* ── API ── */
+/**
+ * Make an API request.
+ * @param {string} path - API endpoint path
+ * @param {Object} [params={}] - Query parameters
+ * @param {string} [method="GET"] - HTTP method
+ * @param {*} [body=null] - Request body payload
+ * @returns {Promise<*>} - Response data
+ */
 export async function api(path, params = {}, method = "GET", body = null) {
   const url = new URL(path, window.location.origin);
   if (method === "GET") {
@@ -184,13 +285,31 @@ export async function api(path, params = {}, method = "GET", body = null) {
     options.headers = { "Content-Type": "application/json" };
     options.body = JSON.stringify(body);
   }
-  const res = await fetch(url, options);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
-  return data;
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return data;
+      if (res.status < 500) throw new Error(data.detail || `Request failed (${res.status})`);
+      lastErr = new Error(data.detail || `Request failed (${res.status})`);
+    } catch (err) {
+      if (err.name === "AbortError") throw err;
+      lastErr = err;
+    }
+    if (attempt < 2) {
+      await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+    }
+  }
+  throw lastErr;
 }
 
 /* ── Skeleton loader ── */
+/**
+ * Show skeleton loading placeholders in a container.
+ * @param {string} containerId - Container element ID
+ * @param {number} [count=3] - Number of skeleton items
+ */
 export function showSkeleton(containerId, count = 3) {
   const board = document.getElementById(containerId);
   if (!board) return;
@@ -204,15 +323,33 @@ export function showSkeleton(containerId, count = 3) {
   }
 }
 
+/**
+ * Replace the content of a container element with a single node.
+ * @param {string} id - Container element ID
+ * @param {Element} node - DOM node to insert
+ */
 export function setBoard(id, node) {
   const board = document.getElementById(id);
   if (board) { board.innerHTML = ""; board.appendChild(node); }
 }
 
+/**
+ * Create an empty state row element.
+ * @param {string} msg - Message to display
+ * @returns {Element}
+ */
 export function emptyRow(msg) { return el(`<div class="empty-state"><p>${msg}</p></div>`); }
+/**
+ * Create an error banner element.
+ * @param {string} msg - Error message
+ * @returns {Element}
+ */
 export function errorRow(msg) { return el(`<div class="error-banner">${msg}</div>`); }
 
 /* ── Hamburger / Drawer ── */
+/**
+ * Initialize the hamburger navigation drawer with focus trapping.
+ */
 export function initDrawer() {
   const hamburger = $("#hamburgerBtn");
   const drawer = $("#navDrawer");
@@ -286,6 +423,9 @@ export function initDrawer() {
 }
 
 /* ── Bottom Nav (mobile) ── */
+/**
+ * Initialize the bottom navigation bar for mobile with more drawer.
+ */
 export function initBottomNav() {
   const bottomNav = $("#bottomNav");
   const moreBtn = $("#bottomNavMore");
@@ -303,14 +443,14 @@ export function initBottomNav() {
   drawer.innerHTML = `
     <div class="drawer-handle"></div>
     <div class="bottom-more-grid">
-      <a class="bottom-more-item" data-route="/stays" href="/stays"><span class="icon">🏨</span><span>Stays</span></a>
-      <a class="bottom-more-item" data-route="/explore" href="/explore"><span class="icon">🗺️</span><span>Explore</span></a>
-      <a class="bottom-more-item" data-route="/events" href="/events"><span class="icon">🎉</span><span>Events</span></a>
-      <a class="bottom-more-item" data-route="/more" href="/more"><span class="icon">🧰</span><span>More Tools</span></a>
-      <a class="bottom-more-item" data-route="/trips" href="/trips"><span class="icon">📁</span><span>My Trips</span></a>
-      <a class="bottom-more-item" data-route="/stats" href="/stats"><span class="icon">📊</span><span>Stats</span></a>
-      <a class="bottom-more-item" data-route="/packing" href="/packing"><span class="icon">🧳</span><span>Packing</span></a>
-      <a class="bottom-more-item" data-route="/currency" href="/currency"><span class="icon">💱</span><span>Currency</span></a>
+      <a class="bottom-more-item" data-route="/home/stays" href="/home/stays"><span class="icon">🏨</span><span>Stays</span></a>
+      <a class="bottom-more-item" data-route="/home/explore" href="/home/explore"><span class="icon">🗺️</span><span>Explore</span></a>
+      <a class="bottom-more-item" data-route="/home/events" href="/home/events"><span class="icon">🎉</span><span>Events</span></a>
+      <a class="bottom-more-item" data-route="/home/more" href="/home/more"><span class="icon">🧰</span><span>More Tools</span></a>
+      <a class="bottom-more-item" data-route="/home/trips" href="/home/trips"><span class="icon">📁</span><span>My Trips</span></a>
+      <a class="bottom-more-item" data-route="/home/stats" href="/home/stats"><span class="icon">📊</span><span>Stats</span></a>
+      <a class="bottom-more-item" data-route="/home/packing" href="/home/packing"><span class="icon">🧳</span><span>Packing</span></a>
+      <a class="bottom-more-item" data-route="/home/currency" href="/home/currency"><span class="icon">💱</span><span>Currency</span></a>
     </div>
   `;
   document.body.appendChild(drawer);
@@ -362,24 +502,65 @@ export function initBottomNav() {
   });
 }
 
+/* ── User Menu ── */
+function initUserMenu() {
+  const userMenu = document.getElementById("userMenu");
+  const authBtns = document.getElementById("authButtons");
+  const userBtn = document.getElementById("userMenuBtn");
+  const dropdown = document.getElementById("userDropdown");
+  const nameEl = document.getElementById("dropdownUserInfo")?.querySelector(".dropdown-name");
+  const emailEl = document.getElementById("dropdownUserInfo")?.querySelector(".dropdown-email");
+
+  if (isLoggedIn()) {
+    if (userMenu) userMenu.style.display = "block";
+    if (authBtns) authBtns.style.display = "none";
+    if (nameEl) nameEl.textContent = currentUser?.name || "User";
+    if (emailEl) emailEl.textContent = currentUser?.email || "";
+  } else {
+    if (userMenu) userMenu.style.display = "none";
+    if (authBtns) authBtns.style.display = "flex";
+  }
+
+  userBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dropdown?.classList.toggle("active");
+  });
+  document.addEventListener("click", () => dropdown?.classList.remove("active"));
+
+  document.getElementById("logoutBtn")?.addEventListener("click", logout);
+}
+
 /* ── Theme ── */
+/**
+ * Initialize the theme toggle button and apply saved theme preference.
+ */
 export function initTheme() {
   const btn = $("#themeToggle");
   if (!btn) return;
-  if (state.theme === "light") {
-    document.body.classList.add("light-theme");
-  } else {
-    document.body.classList.add("dark-theme");
-  }
-  btn.addEventListener("click", () => {
-    const isLight = document.body.classList.toggle("light-theme");
+  const applyTheme = (theme) => {
+    const isLight = theme === "light";
+    document.body.classList.toggle("light-theme", isLight);
     document.body.classList.toggle("dark-theme", !isLight);
-    state.theme = isLight ? "light" : "dark";
+    document.documentElement.classList.toggle("light-theme", isLight);
+    document.documentElement.classList.toggle("dark-theme", !isLight);
+    const hc = state.settings?.highContrast;
+    document.body.classList.toggle("high-contrast", !!hc);
+    document.documentElement.classList.toggle("high-contrast", !!hc);
+  };
+  applyTheme(state.theme || "dark");
+  btn.addEventListener("click", () => {
+    const isLight = document.body.classList.contains("light-theme");
+    state.theme = isLight ? "dark" : "light";
+    applyTheme(state.theme);
     saveState();
   });
 }
 
 /* ── Health check ── */
+/**
+ * Check API health and update the status indicator dot.
+ * @returns {Promise<void>}
+ */
 export async function checkHealth() {
   const dot = $("#apiStatusDot");
   if (!dot) return;
@@ -391,32 +572,38 @@ export async function checkHealth() {
 
 /* ── Router ── */
 const routes = {
-  "/": () => import("./pages/home.js"),
-  "/flights": () => import("./pages/flights.js"),
-  "/stays": () => import("./pages/stays.js"),
-  "/explore": () => import("./pages/explore.js"),
-  "/events": () => import("./pages/events.js"),
-  "/itinerary": () => import("./pages/itinerary.js"),
-  "/budget": () => import("./pages/budget.js"),
-  "/more": () => import("./pages/more.js"),
-  "/trips": () => import("./pages/trips.js"),
-  "/stats": () => import("./pages/stats.js"),
-  "/packing": () => import("./pages/smart-packing.js"),
-  "/emergency": () => import("./pages/emergency.js"),
-  "/timezone": () => import("./pages/timezone.js"),
-  "/places": () => import("./pages/saved-places.js"),
-  "/documents": () => import("./pages/documents.js"),
-  "/calendar": () => import("./pages/calendar-export.js"),
-  "/trip-map": () => import("./pages/trip-map.js"),
-  "/photos": () => import("./pages/photo-journal.js"),
-  "/print": () => import("./pages/print-itinerary.js"),
-  "/currency": () => import("./pages/currency.js"),
-  "/checkin": () => import("./pages/checkin.js"),
-  "/loyalty": () => import("./pages/loyalty.js"),
-  "/compare": () => import("./pages/compare.js"),
-  "/weather-history": () => import("./pages/weather-history.js"),
-  "/crowds": () => import("./pages/crowds.js"),
-  "/travel-freq": () => import("./pages/travel-freq.js"),
+  "/home": () => import("./pages/home.js"),
+  "/home/profile": () => import("./pages/profile.js"),
+  "/home/settings": () => import("./pages/settings.js"),
+  "/home/flights": () => import("./pages/flights.js"),
+  "/home/stays": () => import("./pages/stays.js"),
+  "/home/explore": () => import("./pages/explore.js"),
+  "/home/events": () => import("./pages/events.js"),
+  "/home/itinerary": () => import("./pages/itinerary.js"),
+  "/home/budget": () => import("./pages/budget.js"),
+  "/home/more": () => import("./pages/more.js"),
+  "/home/trips": () => import("./pages/trips.js"),
+  "/home/stats": () => import("./pages/stats.js"),
+  "/home/packing": () => import("./pages/smart-packing.js"),
+  "/home/emergency": () => import("./pages/emergency.js"),
+  "/home/timezone": () => import("./pages/timezone.js"),
+  "/home/places": () => import("./pages/saved-places.js"),
+  "/home/documents": () => import("./pages/documents.js"),
+  "/home/calendar": () => import("./pages/calendar-export.js"),
+  "/home/trip-map": () => import("./pages/trip-map.js"),
+  "/home/photos": () => import("./pages/photo-journal.js"),
+  "/home/print": () => import("./pages/print-itinerary.js"),
+  "/home/currency": () => import("./pages/currency.js"),
+  "/home/checkin": () => import("./pages/checkin.js"),
+  "/home/loyalty": () => import("./pages/loyalty.js"),
+  "/home/compare": () => import("./pages/compare.js"),
+  "/home/weather-history": () => import("./pages/weather-history.js"),
+  "/home/crowds": () => import("./pages/crowds.js"),
+  "/home/travel-freq": () => import("./pages/travel-freq.js"),
+  "/login": () => import("./pages/login.js"),
+  "/register": () => import("./pages/register.js"),
+  "/forgot-password": () => import("./pages/forgot-password.js"),
+  "/404": () => import("./pages/not-found.js"),
 };
 
 let currentCleanup = null;
@@ -426,35 +613,81 @@ let _navLinks = null;
 let _drawerLinks = null;
 let _bottomNavItems = null;
 
+/**
+ * Cache navigation DOM references for performance.
+ */
 function cacheNavRefs() {
   _navLinks = $all(".nav-link");
   _drawerLinks = $all(".nav-drawer-link");
   _bottomNavItems = $all(".bottom-nav-item[data-route]");
 }
 
+/**
+ * Navigate to a route, loading the corresponding page module dynamically.
+ * @param {string} path - Route path
+ * @returns {Promise<void>}
+ */
 export async function navigateTo(path) {
   if (currentCleanup) { currentCleanup(); currentCleanup = null; }
+
+  if (path.startsWith("/home") && !isLoggedIn()) {
+    location.href = "/login";
+    return;
+  }
 
   history.pushState({}, "", path);
   renderNav(path);
 
   const content = $("#pageContent");
-  content.className = "page-shell page-enter";
+  content.className = "page-shell page-exit";
+  content.innerHTML = `<div class="route-loading"><div class="route-spinner"></div></div>`;
 
-  const loader = routes[path] || routes["/"];
+  const loader = routes[path];
+  if (!loader) {
+    if (path === "/404") {
+      await sleep(150);
+      content.className = "page-shell page-enter";
+      content.innerHTML = `
+        <div class="empty-state" style="padding:120px 40px;">
+          <div class="icon" style="font-size:64px;opacity:0.3;margin-bottom:24px;">🗺️</div>
+          <h2 style="font-family:var(--font-display);font-size:32px;margin-bottom:8px;">Page Not Found</h2>
+          <p style="font-family:var(--font-sans);font-size:15px;color:var(--text-muted);max-width:360px;margin:0 auto 32px;">This route doesn't exist. The map only shows places we know.</p>
+          <button class="btn btn-primary" onclick="window.history.back()">← Go Back</button>
+        </div>`;
+      return;
+    }
+    navigateTo("/404");
+    return;
+  }
   try {
     const mod = await loader();
+    await sleep(150);
+    content.className = "page-shell page-enter";
     content.innerHTML = "";
     if (mod.init) {
       const cleanup = await mod.init(content);
       if (typeof cleanup === "function") currentCleanup = cleanup;
     }
+    init3DTilt();
+    initMagneticButtons();
   } catch(e) {
     console.error("Route load failed:", e);
-    content.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Failed to load page.</p></div>`;
+    await sleep(150);
+    content.className = "page-shell page-enter";
+    content.innerHTML = `
+      <div class="empty-state" style="padding:120px 40px;">
+        <div class="icon" style="font-size:64px;opacity:0.3;margin-bottom:24px;">⚠️</div>
+        <h2 style="font-family:var(--font-display);font-size:28px;margin-bottom:8px;">Something went wrong</h2>
+        <p style="font-family:var(--font-sans);font-size:14px;color:var(--text-muted);max-width:360px;margin:0 auto 24px;">${e.message || 'Failed to load this page.'}</p>
+        <button class="btn btn-primary" onclick="location.reload()">Try Again</button>
+      </div>`;
   }
 }
 
+/**
+ * Update the active state on all navigation link elements.
+ * @param {string} path - Active route path
+ */
 function renderNav(path) {
   if (!_navLinks) cacheNavRefs();
   _navLinks?.forEach(link => {
@@ -464,11 +697,16 @@ function renderNav(path) {
     link.classList.toggle("active", link.dataset.route === path);
   });
   _bottomNavItems?.forEach(link => {
-    link.classList.toggle("active", link.dataset.route === path);
+    const route = link.dataset.route;
+    link.classList.toggle("active", route && path.startsWith(route));
   });
 }
 
 /* ── Weather widget ── */
+/**
+ * Fetch and display weather for the current destination.
+ * @returns {Promise<void>}
+ */
 export async function fetchWeather() {
   const dest = state.trip.destName;
   const widget = document.getElementById("weatherWidget");
@@ -482,6 +720,9 @@ export async function fetchWeather() {
 
 /* ── Countdown widget ── */
 let countdownInterval = null;
+/**
+ * Update the countdown widget showing time until trip departure.
+ */
 export function updateCountdown() {
   const widget = document.getElementById("countdownWidget");
   if (!state.trip.departDate || !widget) { if (widget) widget.classList.add("hidden"); return; }
@@ -500,6 +741,9 @@ export function updateCountdown() {
 }
 
 /* ── Global error handler ── */
+/**
+ * Set up global handlers for uncaught errors and unhandled promise rejections.
+ */
 function initGlobalErrorHandlers() {
   window.onerror = function (message, source, lineno, colno, error) {
     console.error("[GlobalError]", message, `at ${source}:${lineno}:${colno}`, error);
@@ -514,12 +758,19 @@ function initGlobalErrorHandlers() {
 }
 
 /* ── Init ── */
+/**
+ * Initialize the application: load state, set up UI components, register routes.
+ * @returns {Promise<void>}
+ */
 export async function initApp() {
   initGlobalErrorHandlers();
   loadState();
+  loadAuth();
+  loadTripsFromApi();
   initTheme();
   initDrawer();
   initBottomNav();
+  initUserMenu();
   checkHealth();
   fetchWeather();
   updateCountdown();
@@ -544,7 +795,7 @@ export async function initApp() {
   if (brand) {
     brand.addEventListener("click", (e) => {
       e.preventDefault();
-      navigateTo("/");
+      navigateTo("/home");
     });
   }
 
@@ -567,9 +818,161 @@ export async function initApp() {
     console.warn("Currency widget failed to load:", e);
   }
 
-  navigateTo(location.pathname || "/");
+  init3DTilt();
+  initMagneticButtons();
+  initKeyboardShortcuts();
+
+  const initialPath = location.pathname;
+  if (initialPath === "/" || initialPath === "/home") {
+    navigateTo("/home");
+  } else if (!routes[initialPath]) {
+    navigateTo("/404");
+  } else {
+    navigateTo(initialPath);
+  }
 }
 
 window.addEventListener("popstate", () => {
   navigateTo(location.pathname);
 });
+
+/* ═══════════════════════════════════════════════════════════════════
+   3D TILT UTILITY — Adds perspective tilt on hover
+   ═══════════════════════════════════════════════════════════════════ */
+export function init3DTilt(selector = ".groovy-card-3d") {
+  const cards = document.querySelectorAll(selector);
+  cards.forEach(card => {
+    const glow = card.querySelector(".groovy-card-glow") || (() => {
+      const g = document.createElement("div");
+      g.className = "groovy-card-glow";
+      card.appendChild(g);
+      return g;
+    })();
+
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotX = (y - 0.5) * -8;
+      const rotY = (x - 0.5) * 8;
+      card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(20px) scale(1.02)`;
+      if (glow) {
+        glow.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(212,165,116,0.1), transparent 60%)`;
+        glow.style.opacity = "1";
+      }
+    });
+
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+      if (glow) {
+        glow.style.opacity = "0";
+      }
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MAGNETIC BUTTON UTILITY — Button follows cursor when near
+   ═══════════════════════════════════════════════════════════════════ */
+export function initMagneticButtons(selector = ".btn-magnetic") {
+  document.querySelectorAll(selector).forEach(btn => {
+    btn.addEventListener("mousemove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+    });
+
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "";
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CURSOR TRAIL UTILITY — Subtle dot following mouse
+   ═══════════════════════════════════════════════════════════════════ */
+export function initCursorTrail(container = document.body, count = 4) {
+  const existing = container.querySelectorAll(".cursor-trail-dot");
+  if (existing.length > 0) return;
+
+  const dots = [];
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("div");
+    dot.className = "cursor-trail-dot";
+    if (i > 0) dot.style.transitionDelay = `${i * 30}ms`;
+    dot.style.opacity = `${0.15 - i * 0.03}`;
+    container.appendChild(dot);
+    dots.push(dot);
+  }
+
+  let mouseX = -100, mouseY = -100;
+  let trail = Array(count).fill({ x: -100, y: -100 });
+
+  document.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  function updateTrail() {
+    trail[0] = { x: mouseX, y: mouseY };
+    for (let i = 1; i < count; i++) {
+      trail[i] = {
+        x: trail[i - 1].x + (trail[i].x - trail[i - 1].x) * 0.5,
+        y: trail[i - 1].y + (trail[i].y - trail[i - 1].y) * 0.5,
+      };
+    }
+    for (let i = 0; i < count; i++) {
+      dots[i].style.transform = `translate(${trail[i].x}px, ${trail[i].y}px)`;
+    }
+    requestAnimationFrame(updateTrail);
+  }
+  updateTrail();
+}
+
+export function initKeyboardShortcuts() {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "?" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable) return;
+      e.preventDefault();
+      showShortcutsHelp();
+    }
+  });
+}
+
+let _shortcutsOverlay = null;
+
+function showShortcutsHelp() {
+  if (_shortcutsOverlay) { _shortcutsOverlay.remove(); _shortcutsOverlay = null; return; }
+  const el = document.createElement("div");
+  el.className = "shortcuts-overlay";
+  el.innerHTML = `
+    <div class="shortcuts-modal">
+      <div class="shortcuts-header">
+        <h2>Keyboard Shortcuts</h2>
+        <button class="shortcuts-close" id="shortcutsClose">&times;</button>
+      </div>
+      <div class="shortcuts-body">
+        <div class="shortcuts-group">
+          <div class="shortcuts-title">Navigation</div>
+          <div class="shortcuts-row"><kbd>⌘K</kbd><span>Command palette</span></div>
+          <div class="shortcuts-row"><kbd>?</kbd><span>Toggle this help</span></div>
+          <div class="shortcuts-row"><kbd>Esc</kbd><span>Close modals / palettes</span></div>
+        </div>
+        <div class="shortcuts-group">
+          <div class="shortcuts-title">Undo / Redo</div>
+          <div class="shortcuts-row"><kbd>⌘Z</kbd><span>Undo</span></div>
+          <div class="shortcuts-row"><kbd>⌘⇧Z</kbd><span>Redo</span></div>
+        </div>
+        <div class="shortcuts-group">
+          <div class="shortcuts-title">Tips</div>
+          <p style="font-size:13px;color:var(--text-muted);line-height:1.5;">On Windows / Linux use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>.</p>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+  _shortcutsOverlay = el;
+  el.addEventListener("click", (e) => { if (e.target === el) { el.remove(); _shortcutsOverlay = null; } });
+  el.querySelector("#shortcutsClose").addEventListener("click", () => { el.remove(); _shortcutsOverlay = null; });
+}

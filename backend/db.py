@@ -6,6 +6,7 @@ import json
 import time
 import os
 import logging
+import shutil
 from hashlib import sha256
 from typing import Optional, List, Dict, Any
 from contextlib import contextmanager
@@ -19,7 +20,7 @@ CACHE_MAX_ENTRIES = 5000
 CACHE_MAX_AGE_DEFAULT = 86400 * 7  # 7 days hard cap for any cached item
 
 # Schema version for migrations
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 5
 
 # ── Connection management ──
 
@@ -88,6 +89,17 @@ def init_db():
             )
         """)
 
+        # 5. Users table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                email TEXT UNIQUE,
+                password TEXT,
+                name TEXT,
+                created_at REAL
+            )
+        """)
+
         # 4. Schema version tracking
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS schema_meta (
@@ -97,11 +109,10 @@ def init_db():
         """)
 
         cursor.execute(
-            "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-            ("version", str(SCHEMA_VERSION))
+            "INSERT OR IGNORE INTO schema_meta (key, value) VALUES ('version', '0')"
         )
 
-    logger.info("Database initialized at %s (schema v%d)", DB_PATH, SCHEMA_VERSION)
+    logger.info("Database initialized at %s", DB_PATH)
 
 
 # ── Migration runner ──
@@ -122,6 +133,12 @@ def run_migrations():
 
     if current_version < 2:
         _migrate_v1_to_v2()
+    if current_version < 3:
+        _migrate_v2_to_v3()
+    if current_version < 4:
+        _migrate_v3_to_v4()
+    if current_version < 5:
+        _migrate_v4_to_v5()
 
     logger.info("Migrations complete. Schema now at v%d", SCHEMA_VERSION)
 
@@ -132,6 +149,62 @@ def _migrate_v1_to_v2():
         conn.execute("CREATE INDEX IF NOT EXISTS idx_cache_timestamp ON cache(timestamp)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_alerts_status ON alerts(status)")
     logger.info("Migration v1 -> v2: added indexes on cache.timestamp, alerts.status")
+
+
+def _migrate_v2_to_v3():
+    """Add users table for authentication."""
+    with get_db() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                email TEXT UNIQUE,
+                password TEXT,
+                name TEXT,
+                created_at REAL
+            )
+        """)
+        conn.execute(
+            "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', '3')"
+        )
+    logger.info("Migration v2 -> v3: added users table")
+
+
+def _migrate_v3_to_v4():
+    """Add user_trips table for per-user trip persistence."""
+    with get_db() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS user_trips (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                name TEXT,
+                trip_data TEXT,
+                created_at REAL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_user_trips_user ON user_trips(user_id)")
+        conn.execute(
+            "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', '4')"
+        )
+    logger.info("Migration v3 -> v4: added user_trips table")
+
+
+def _migrate_v4_to_v5():
+    """Add password_reset_tokens table."""
+    with get_db() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                email TEXT NOT NULL,
+                token TEXT NOT NULL,
+                expires_at REAL NOT NULL,
+                used INTEGER DEFAULT 0
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_reset_token ON password_reset_tokens(token)")
+        conn.execute(
+            "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', '5')"
+        )
+    logger.info("Migration v4 -> v5: added password_reset_tokens table")
 
 
 # ── Cache eviction ──
@@ -257,3 +330,49 @@ def get_active_alerts() -> List[Dict[str, Any]]:
 def update_alert_status(alert_id: str, status: str):
     with get_db() as conn:
         conn.execute("UPDATE alerts SET status = ? WHERE id = ?", (status, alert_id))
+
+
+# ── Database backup ──
+
+def backup_database(backup_dir: str = None) -> Optional[str]:
+    """
+    Create a snapshot of the current SQLite database.
+    Returns the backup file path, or None on failure.
+    """
+    if backup_dir is None:
+        backup_dir = os.path.join(os.path.dirname(DB_PATH), "backups")
+    os.makedirs(backup_dir, exist_ok=True)
+
+    timestamp = time.strftime("%Y%m%d-%H%M%S")
+    backup_path = os.path.join(backup_dir, f"travel_planner_{timestamp}.db")
+
+    try:
+        # Use SQLite's online backup API for consistency
+        src = _get_connection()
+        dst = sqlite3.connect(backup_path, timeout=10)
+        try:
+            src.backup(dst, pages=1000)
+            logger.info("Database backed up to %s (%d bytes)", backup_path, os.path.getsize(backup_path))
+        finally:
+            dst.close()
+            src.close()
+        # Clean old backups: keep last 7
+        _prune_backups(backup_dir, keep=7)
+        return backup_path
+    except Exception as e:
+        logger.error("Database backup failed: %s", e)
+        return None
+
+
+def _prune_backups(backup_dir: str, keep: int = 7):
+    """Remove oldest backup files beyond the keep count."""
+    try:
+        backups = sorted(
+            [f for f in os.listdir(backup_dir) if f.startswith("travel_planner_") and f.endswith(".db")],
+            reverse=True
+        )
+        for old in backups[keep:]:
+            os.remove(os.path.join(backup_dir, old))
+            logger.info("Removed old backup: %s", old)
+    except Exception as e:
+        logger.warning("Backup pruning failed: %s", e)

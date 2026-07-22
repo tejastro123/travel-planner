@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GetReady — Plan Smarter. Travel Better.</title>
+  <meta name="description" content="Plan your perfect trip with GetReady — AI itineraries, real-time flights, budget tracking, and more. All in one place.">
+  <meta name="theme-color" content="#E8600A">
+  <meta property="og:title" content="GetReady — Plan Smarter. Travel Better.">
+  <meta property="og:description" content="AI-powered travel companion. Itineraries, flights, budgets, and beyond.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://getready.app">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GetReady — Plan Smarter. Travel Better.">
+  <meta name="twitter:description" content="AI-powered travel companion. Itineraries, flights, budgets, and beyond.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #2E2620;
+      color: #F0E8DC;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    :root {
+      --orange: #E8600A;
+      --orange-dim: #C4572A;
+      --orange-glow: rgba(232, 96, 10, 0.15);
+      --dark: #2E2620;
+      --dark-2: #342C24;
+      --dark-3: #3E362E;
+      --cream: #F0E8DC;
+      --cream-dim: #B8A898;
+      --cream-muted: #7A6A58;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --terracotta: #D4A574;
+      --burnt-sienna: #C4572A;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* Skip to content */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 16px;
+      z-index: 200;
+      background: var(--orange);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ─── Navigation ─── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(46, 38, 32, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(240, 232, 220, 0.06);
+      transition: box-shadow 0.3s ease;
+    }
+    .nav.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Righteous', cursive;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+    }
+    .nav-logo span { color: var(--orange); }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--cream-dim);
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-login {
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      transition: background 0.2s ease;
+    }
+    .nav-login:hover { background: rgba(240,232,220,0.08); }
+    .nav-register {
+      background: rgba(240,232,220,0.08);
+      border: 1px solid rgba(240,232,220,0.12);
+      color: var(--cream) !important;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-weight: 500;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-register:hover {
+      background: rgba(240,232,220,0.12);
+      border-color: rgba(240,232,220,0.2);
+    }
+    .nav-cta {
+      background: var(--orange);
+      color: #fff !important;
+      padding: 10px 24px;
+      border-radius: var(--radius);
+      font-weight: 600 !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--orange-glow);
+    }
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--cream);
+      font-size: 28px;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 120px 40px 80px;
+      background: linear-gradient(160deg, #2E2620 0%, #3A2218 40%, #C4572A 110%);
+      overflow: hidden;
+    }
+    .hero-bg-layer {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .hero-bg-layer-1 {
+      background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(232,96,10,0.12) 0%, transparent 70%);
+      z-index: 0;
+    }
+    .hero-bg-layer-2 {
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      opacity: 0.035;
+      z-index: 0;
+    }
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, transparent 40%, rgba(8,4,0,0.3) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hero-floating {
+      position: absolute;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.07;
+      font-size: 120px;
+    }
+    .hero-floating-1 { top: 8%; left: 5%; animation: float 8s ease-in-out infinite; }
+    .hero-floating-2 { bottom: 12%; right: 8%; animation: float 10s ease-in-out infinite reverse; font-size: 90px; }
+    .hero-floating-3 { top: 30%; right: 3%; animation: float 12s ease-in-out infinite 2s; opacity: 0.05; font-size: 60px; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(3deg); }
+    }
+    .hero-particles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: #D4A574;
+      opacity: 0.08;
+      animation: driftParticle 15s linear infinite;
+    }
+    .hero-particle:nth-child(1) { width: 6px; height: 6px; left: 10%; top: 20%; animation-duration: 14s; }
+    .hero-particle:nth-child(2) { width: 3px; height: 3px; left: 30%; top: 60%; animation-duration: 18s; animation-delay: 2s; opacity: 0.1; }
+    .hero-particle:nth-child(3) { width: 5px; height: 5px; left: 50%; top: 30%; animation-duration: 16s; animation-delay: 4s; }
+    .hero-particle:nth-child(4) { width: 4px; height: 4px; left: 70%; top: 50%; animation-duration: 20s; animation-delay: 1s; }
+    .hero-particle:nth-child(5) { width: 3px; height: 3px; left: 85%; top: 75%; animation-duration: 15s; animation-delay: 3s; opacity: 0.1; }
+    .hero-particle:nth-child(6) { width: 5px; height: 5px; left: 20%; top: 80%; animation-duration: 22s; animation-delay: 5s; opacity: 0.06; }
+    @keyframes driftParticle {
+      0% { transform: translate(0,0) rotate(0deg); }
+      33% { transform: translate(30px,-20px) rotate(5deg); }
+      66% { transform: translate(-20px,-40px) rotate(-3deg); }
+      100% { transform: translate(0,0) rotate(0deg); }
+    }
+    .hero-content {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(232,96,10,0.12);
+      border: 1px solid rgba(232,96,10,0.2);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--orange);
+      margin-bottom: 32px;
+      letter-spacing: 0.01em;
+    }
+    .hero h1 {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(48px, 9vw, 88px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--orange) 0%, #F0A040 50%, #F0E8DC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(18px, 2.2vw, 22px);
+      color: var(--cream-dim);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.5;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--orange);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 16px 36px;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 32px rgba(232,96,10,0.35);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(240,232,220,0.06);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 16px 32px;
+      border: 1px solid rgba(240,232,220,0.12);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(240,232,220,0.1);
+      border-color: rgba(240,232,220,0.2);
+    }
+    .hero-mockup {
+      margin-top: 64px;
+      display: flex;
+      justify-content: center;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .hero-mockup-inner {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(240,232,220,0.08);
+      border-radius: var(--radius-xl);
+      padding: 28px 40px;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.3);
+    }
+    .mockup-emoji { font-size: 42px; line-height: 1; }
+    .mockup-divider { width: 1px; height: 40px; background: rgba(240,232,220,0.1); }
+    .mockup-text { text-align: left; }
+    .mockup-text .city { font-family: 'Righteous', cursive; font-size: 20px; color: var(--cream); }
+    .mockup-text .detail { font-size: 13px; color: var(--cream-dim); margin-top: 2px; }
+    .mockup-text .price { font-size: 18px; font-weight: 700; color: var(--orange); margin-top: 4px; }
+
+    /* ─── Used By / Social Proof ─── */
+    .social-proof {
+      padding: 60px 40px;
+      text-align: center;
+      border-bottom: 1px solid rgba(240,232,220,0.05);
+    }
+    .social-proof p {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cream-muted);
+      margin-bottom: 24px;
+    }
+    .social-proof .logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .social-proof .logos span {
+      font-family: 'Righteous', cursive;
+      font-size: 20px;
+      opacity: 0.25;
+      letter-spacing: 0.02em;
+      transition: opacity 0.3s ease;
+    }
+    .social-proof .logos span:hover { opacity: 0.5; }
+
+    /* ─── Features ─── */
+    .features {
+      padding: 100px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-label {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--orange);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(32px, 5vw, 48px);
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+    .section-sub {
+      font-size: 18px;
+      color: var(--cream-dim);
+      max-width: 560px;
+      line-height: 1.5;
+    }
+    .features-header { margin-bottom: 60px; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--dark-2);
+      border: 1px solid rgba(240,232,220,0.06);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+      position: relative;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 8px 20px rgba(196,87,42,0.1);
+      border-color: rgba(232,96,10,0.2);
+      background: var(--dark-3);
+    }
+    .feature-card-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(212,165,116,0.06), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .feature-card:hover .feature-card-glow { opacity: 1; }
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(232,96,10,0.12), rgba(196,87,42,0.08));
+      border: 1px solid rgba(232,96,10,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+    .feature-card h3 {
+      font-family: 'Righteous', cursive;
+      font-size: 20px;
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+    }
+    .feature-card p {
+      font-size: 14px;
+      color: var(--cream-dim);
+      line-height: 1.6;
+    }
+
+    /* ─── How It Works ─── */
+    .how-it-works {
+      padding: 100px 40px;
+      background: var(--dark-2);
+      border-top: 1px solid rgba(240,232,220,0.04);
+      border-bottom: 1px solid rgba(240,232,220,0.04);
+    }
+    .how-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .how-header { margin-bottom: 64px; }
+    .how-header .section-sub { margin: 0 auto; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 56px;
+      left: calc(16.67% + 16px);
+      right: calc(16.67% + 16px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--orange) 0%, rgba(232,96,10,0.1) 100%);
+      z-index: 0;
+    }
+    .step {
+      position: relative;
+      z-index: 1;
+    }
+    .step-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dim));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Righteous', cursive;
+      font-size: 22px;
+      color: #fff;
+      margin: 0 auto 24px;
+      position: relative;
+    }
+    .step-icon { font-size: 36px; margin-bottom: 16px; }
+    .step h3 {
+      font-family: 'Righteous', cursive;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .step p {
+      font-size: 14px;
+      color: var(--cream-dim);
+      max-width: 280px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ─── Testimonials ─── */
+    .testimonials {
+      padding: 100px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .testimonials-header { text-align: center; margin-bottom: 56px; }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .testimonial-card {
+      background: var(--dark-2);
+      border: 1px solid rgba(240,232,220,0.06);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+      position: relative;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.3), 0 0 0 1px rgba(232,96,10,0.08);
+      border-color: rgba(232,96,10,0.12);
+    }
+    .testimonial-stars {
+      font-size: 16px;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      color: var(--orange);
+    }
+    .testimonial-quote {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--cream);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .testimonial-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--dark-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border: 1px solid rgba(240,232,220,0.06);
+    }
+    .testimonial-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .testimonial-role {
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    /* ─── Stats Banner ─── */
+    .stats {
+      padding: 80px 40px;
+      background: linear-gradient(135deg, rgba(232,96,10,0.08) 0%, rgba(196,87,42,0.04) 100%);
+      border-top: 1px solid rgba(232,96,10,0.08);
+      border-bottom: 1px solid rgba(232,96,10,0.08);
+    }
+    .stats-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      text-align: center;
+    }
+    .stat-item { }
+    .stat-number {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(40px, 5vw, 56px);
+      background: linear-gradient(135deg, var(--orange), #F0A040);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 15px;
+      color: var(--cream-dim);
+      font-weight: 500;
+    }
+
+    /* ─── CTA Section ─── */
+    .cta-section {
+      padding: 120px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: 50%;
+      translate: -50% 0;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(232,96,10,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .cta-section h2 {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(32px, 5vw, 48px);
+      margin-bottom: 20px;
+    }
+    .cta-section p {
+      font-size: 18px;
+      color: var(--cream-dim);
+      margin-bottom: 36px;
+    }
+    .cta-section .btn-primary { font-size: 18px; padding: 18px 44px; }
+
+    /* ─── Newsletter ─── */
+    .newsletter {
+      padding: 80px 40px;
+      border-top: 1px solid rgba(240,232,220,0.05);
+    }
+    .newsletter-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .newsletter h3 {
+      font-family: 'Righteous', cursive;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .newsletter p {
+      font-size: 15px;
+      color: var(--cream-dim);
+      margin-bottom: 24px;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .newsletter-form input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(240,232,220,0.12);
+      background: var(--dark-2);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .newsletter-form input::placeholder { color: var(--cream-muted); }
+    .newsletter-form input:focus { border-color: var(--orange); }
+    .newsletter-form button {
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      background: var(--orange);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+    }
+    .newsletter-form button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(232,96,10,0.3);
+    }
+    .newsletter-success {
+      display: none;
+      color: #6B7C32;
+      font-weight: 600;
+      font-size: 15px;
+      margin-top: 16px;
+    }
+
+    /* ─── Footer ─── */
+    .footer {
+      padding: 48px 40px 32px;
+      border-top: 1px solid rgba(240,232,220,0.06);
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+    }
+    .footer-brand .nav-logo { font-size: 20px; margin-bottom: 12px; }
+    .footer-brand p {
+      font-size: 14px;
+      color: var(--cream-dim);
+      max-width: 280px;
+      line-height: 1.6;
+    }
+    .footer-col h4 {
+      font-family: 'Righteous', cursive;
+      font-size: 15px;
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+    .footer-col a {
+      display: block;
+      font-size: 14px;
+      color: var(--cream-dim);
+      padding: 4px 0;
+      transition: color 0.2s ease;
+    }
+    .footer-col a:hover { color: var(--cream); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 40px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid rgba(240,232,220,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--cream-muted);
+    }
+
+    /* ─── Back to Top ─── */
+    .back-to-top {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.3s ease, transform 0.3s var(--ease-spring), box-shadow 0.2s ease;
+      z-index: 90;
+      box-shadow: 0 4px 20px rgba(232,96,10,0.3);
+    }
+    .back-to-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .back-to-top:hover {
+      box-shadow: 0 6px 28px rgba(232,96,10,0.45);
+    }
+
+    /* ─── Animations ─── */
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── Frame Decorations ─── */
+    .section-frame {
+      position: relative;
+    }
+    .section-frame::before {
+      content: '◆';
+      position: absolute;
+      top: -7px; left: 20px;
+      font-size: 12px;
+      color: var(--terracotta);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .section-frame::after {
+      content: '◆';
+      position: absolute;
+      bottom: -7px; right: 20px;
+      font-size: 12px;
+      color: var(--terracotta);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--terracotta), transparent);
+      opacity: 0.1;
+      margin: 0;
+      position: relative;
+    }
+    .section-divider::before {
+      content: '✦';
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--dark);
+      padding: 0 16px;
+      color: var(--terracotta);
+      font-size: 12px;
+      opacity: 0.4;
+    }
+
+    /* ─── Step numbers glow ─── */
+    .step-num::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,96,10,0.2), transparent 70%);
+      z-index: -1;
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* ─── Stat number glow ─── */
+    .stat-item {
+      position: relative;
+    }
+    .stat-item::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 120px; height: 120px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(232,96,10,0.04), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ─── CTA glow ring ─── */
+    .btn-primary {
+      position: relative;
+      overflow: visible;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, var(--orange), transparent, var(--terracotta));
+      opacity: 0;
+      z-index: -1;
+      transition: opacity 0.3s ease;
+      filter: blur(8px);
+    }
+    .btn-primary:hover::before {
+      opacity: 0.3;
+    }
+
+    /* ─── Reduced Motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .hero-mockup { animation: none; }
+      .fade-up { opacity: 1; transform: none; }
+      .feature-card, .testimonial-card, .step, .stat-item { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      .nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0; right: 0;
+        background: rgba(46,38,32,0.98);
+        backdrop-filter: blur(20px);
+        padding: 20px 24px;
+        gap: 16px;
+        border-bottom: 1px solid rgba(240,232,220,0.06);
+      }
+      .nav-mobile-btn { display: block; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: 1fr; gap: 48px; }
+      .steps::before { display: none; }
+      .testimonials-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+      .stats-inner { grid-template-columns: 1fr; gap: 32px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .hero-mockup-inner { padding: 20px 24px; gap: 16px; flex-wrap: wrap; justify-content: center; }
+      .hero { padding: 100px 24px 60px; }
+      .features { padding: 72px 24px; }
+      .how-it-works { padding: 72px 24px; }
+      .testimonials { padding: 72px 24px; }
+      .stats { padding: 60px 24px; }
+      .cta-section { padding: 80px 24px; }
+      .newsletter { padding: 60px 24px; }
+      .footer { padding: 40px 24px 24px; }
+    }
+    @media (max-width: 600px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .hero h1 { font-size: clamp(36px, 12vw, 52px); }
+      .hero-mockup-inner { flex-direction: column; text-align: center; }
+      .mockup-text { text-align: center; }
+      .mockup-divider { display: none; }
+      .newsletter-form { flex-direction: column; }
+      .back-to-top { bottom: 20px; right: 20px; width: 42px; height: 42px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- ═══ Navigation ═══ -->
+  <nav class="nav" id="navbar">
+    <a href="/landing" class="nav-logo" aria-label="GetReady home">
+      <span aria-hidden="true">✈</span> GetReady
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/login" class="nav-login">Log In</a>
+      <a href="/register" class="nav-register">Sign Up</a>
+      <a href="/home" class="nav-cta">Launch App</a>
+    </div>
+    <button class="nav-mobile-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  </nav>
+
+  <!-- ═══ Hero ═══ -->
+  <section class="hero" id="main">
+    <div class="hero-bg-layer hero-bg-layer-1 parallax-layer parallax-slow" aria-hidden="true"></div>
+    <div class="hero-bg-layer hero-bg-layer-2 parallax-layer parallax-medium" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-particles" aria-hidden="true">
+      <div class="hero-particle"></div>
+      <div class="hero-particle"></div>
+      <div class="hero-particle"></div>
+      <div class="hero-particle"></div>
+      <div class="hero-particle"></div>
+      <div class="hero-particle"></div>
+    </div>
+    <div class="hero-floating hero-floating-1" aria-hidden="true">🗺️</div>
+    <div class="hero-floating hero-floating-2" aria-hidden="true">✈️</div>
+    <div class="hero-floating hero-floating-3" aria-hidden="true">🧭</div>
+    <div class="hero-content parallax-layer parallax-fast">
+      <div class="hero-badge" aria-hidden="true">✦ Trusted by 50K+ travelers worldwide</div>
+      <h1>Plan Smarter.<br><span class="gradient">Travel Better.</span></h1>
+      <p class="hero-sub">
+        GetReady is your AI-powered travel companion — from intelligent itineraries to real-time flight tracking, budgeting, and beyond. One trip planner to rule them all.
+      </p>
+      <div class="hero-actions">
+        <a href="/home" class="btn-primary">Start Planning →</a>
+        <a href="#how-it-works" class="btn-secondary">See how it works</a>
+      </div>
+      <div class="hero-mockup" aria-hidden="true">
+        <div class="hero-mockup-inner">
+          <span class="mockup-emoji">🗺️</span>
+          <div class="mockup-divider"></div>
+          <div class="mockup-text">
+            <div class="city">Barcelona → Kyoto</div>
+            <div class="detail">Jul 14 – Jul 28 · 6 activities planned</div>
+            <div class="price">$1,840 total · 15% under budget</div>
+          </div>
+          <div class="mockup-divider"></div>
+          <span class="mockup-emoji">🌸</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Social Proof ═══ -->
+  <section class="social-proof fade-up">
+    <p>Used by travelers across the globe</p>
+    <div class="logos" role="list">
+      <span role="listitem">NomadList</span>
+      <span role="listitem">TravelSpend</span>
+      <span role="listitem">PackPoint</span>
+      <span role="listitem">TripIt</span>
+      <span role="listitem">Wanderlog</span>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══ Features ═══ -->
+  <section class="features section-frame" id="features">
+    <div class="features-header fade-up">
+      <span class="section-label">✦ Everything you need</span>
+      <h2 class="section-title">Built for the modern traveler</h2>
+      <p class="section-sub">From AI-powered planning to real-time alerts — GetReady handles the logistics so you can focus on the experience.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up" data-delay="0">
+        <div class="feature-card-glow"></div>
+        <div class="feature-icon" aria-label="AI">🧠</div>
+        <h3>AI Itinerary</h3>
+        <p>Describe your vibe and get a perfectly balanced day-by-day plan, generated in seconds by our AI engine.</p>
+      </div>
+      <div class="feature-card fade-up" data-delay="100">
+        <div class="feature-card-glow"></div>
+        <div class="feature-icon" aria-label="Flights">✈️</div>
+        <h3>Real-time Flights</h3>
+        <p>Search, compare, and track flights across all airlines with live pricing, delays, and gate changes.</p>
+      </div>
+      <div class="feature-card fade-up" data-delay="200">
+        <div class="feature-card-glow"></div>
+        <div class="feature-icon" aria-label="Budget">💰</div>
+        <h3>Budget Tracking</h3>
+        <p>Set a budget, log expenses in real time, and get smart alerts when you're about to overspend.</p>
+      </div>
+      <div class="feature-card fade-up" data-delay="300">
+        <div class="feature-card-glow"></div>
+        <div class="feature-icon" aria-label="Packing">🎒</div>
+        <h3>Packing Lists</h3>
+        <p>AI-generated packing lists tailored to your destination, duration, weather, and activities.</p>
+      </div>
+      <div class="feature-card fade-up" data-delay="400">
+        <div class="feature-card-glow"></div>
+        <div class="feature-icon" aria-label="Alerts">🔔</div>
+        <h3>Price Alerts</h3>
+        <p>Get notified when flight or hotel prices drop. Never overpay for your trip again.</p>
+      </div>
+      <div class="feature-card fade-up" data-delay="500">
+        <div class="feature-card-glow"></div>
+        <div class="feature-icon" aria-label="Sharing">🤝</div>
+        <h3>Trip Sharing</h3>
+        <p>Share your full itinerary with travel companions, family, or friends with one secure link.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══ How It Works ═══ -->
+  <section class="how-it-works section-frame" id="how-it-works">
+    <div class="how-inner">
+      <div class="how-header fade-up">
+        <span class="section-label">✦ Simple process</span>
+        <h2 class="section-title">Three steps to your perfect trip</h2>
+        <p class="section-sub">No fluff. No endless forms. Just tell us where and when — we'll handle the rest.</p>
+      </div>
+      <div class="steps">
+        <div class="step fade-up" data-delay="0">
+          <div class="step-num">1</div>
+          <div class="step-icon" aria-label="Location">📍</div>
+          <h3>Set Your Trip</h3>
+          <p>Enter your destination, dates, and travel style. Takes about 30 seconds.</p>
+        </div>
+        <div class="step fade-up" data-delay="150">
+          <div class="step-num">2</div>
+          <div class="step-icon" aria-label="AI">🤖</div>
+          <h3>AI Plans It</h3>
+          <p>Our AI researches flights, stays, activities, and routes to build your perfect itinerary.</p>
+        </div>
+        <div class="step fade-up" data-delay="300">
+          <div class="step-num">3</div>
+          <div class="step-icon" aria-label="Explore">🧭</div>
+          <h3>You Explore</h3>
+          <p>Open the app, follow your plan, and enjoy your trip. Real-time updates keep you on track.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══ Testimonials ═══ -->
+  <section class="testimonials section-frame" id="testimonials">
+    <div class="testimonials-header fade-up">
+      <span class="section-label">✦ Real travelers, real stories</span>
+      <h2 class="section-title">Loved by thousands</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card fade-up" data-delay="0">
+        <div class="testimonial-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testimonial-quote">"GetReady completely changed how I travel. I used to spend hours planning — now it's done in minutes. The AI itinerary was spot-on."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">👩‍💻</div>
+          <div>
+            <div class="testimonial-name">Priya Sharma</div>
+            <div class="testimonial-role">Digital Nomad · 30+ countries</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-up" data-delay="100">
+        <div class="testimonial-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testimonial-quote">"The budget tracking alone is worth it. I saved over $400 on my last trip thanks to price alerts and the smart budgeting feature."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">🧑‍💼</div>
+          <div>
+            <div class="testimonial-name">Marcus Chen</div>
+            <div class="testimonial-role">Consultant · 15 countries</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-up" data-delay="200">
+        <div class="testimonial-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testimonial-quote">"Planning a 3-week family trip used to be a nightmare. GetReady made it collaborative and actually fun. My kids loved the packing lists!"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">👨‍👩‍👧‍👦</div>
+          <div>
+            <div class="testimonial-name">Sarah & Tom Evans</div>
+            <div class="testimonial-role">Family Travelers · 12 countries</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Stats ═══ -->
+  <section class="stats">
+    <div class="stats-inner">
+      <div class="stat-item fade-up" data-delay="0">
+        <div class="stat-number" data-target="50000" data-suffix="+">0</div>
+        <div class="stat-label">Trips planned</div>
+      </div>
+      <div class="stat-item fade-up" data-delay="150">
+        <div class="stat-number" data-target="200" data-suffix="+">0</div>
+        <div class="stat-label">Destinations covered</div>
+      </div>
+      <div class="stat-item fade-up" data-delay="300">
+        <div class="stat-number" data-target="4.8" data-suffix="★" data-decimal="true">0</div>
+        <div class="stat-label">Average rating</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="cta-section">
+    <div class="cta-inner fade-up">
+      <h2>Ready for your next adventure?</h2>
+      <p>Join 50,000+ travelers who plan smarter with GetReady. It's free to start.</p>
+      <a href="/home" class="btn-primary">Start Planning →</a>
+    </div>
+  </section>
+
+  <!-- ═══ Newsletter ═══ -->
+  <section class="newsletter">
+    <div class="newsletter-inner fade-up">
+      <h3>Stay in the loop</h3>
+      <p>Get travel tips, product updates, and exclusive deals. No spam, ever.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="your@email.com" aria-label="Email address" required>
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="newsletter-success" id="newsletterSuccess">✓ You're subscribed! Welcome aboard.</div>
+    </div>
+  </section>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="/landing" class="nav-logo" aria-label="GetReady home"><span aria-hidden="true">✈</span> GetReady</a>
+        <p>Your AI-powered travel companion. Plan smarter, travel better, explore further.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/changelog">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/careers">Careers</a>
+        <a href="/press">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="/help">Help Center</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 GetReady Trip Planner. All rights reserved.</span>
+      <span>Made with ✈️ for travelers everywhere</span>
+    </div>
+  </footer>
+
+  <!-- ═══ Back to Top ═══ -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      menuBtn.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+    });
+
+    // Close mobile menu on link click
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuBtn.textContent = '☰';
+      });
+    });
+
+    // Navbar shadow on scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // Back to top button
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.classList.toggle('visible', window.scrollY > 500);
+    }, { passive: true });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Animated stat counters
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const isDecimal = el.dataset.decimal === 'true';
+      const duration = 2000;
+      const start = performance.now();
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = eased * target;
+
+        if (isDecimal) {
+          el.textContent = current.toFixed(1) + suffix;
+        } else if (target >= 1000) {
+          el.textContent = Math.floor(current / 1000) + 'K' + suffix;
+        } else {
+          el.textContent = Math.floor(current) + suffix;
+        }
+
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    // Newsletter form
+    const newsletterForm = document.getElementById('newsletterForm');
+    const newsletterSuccess = document.getElementById('newsletterSuccess');
+    newsletterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      newsletterForm.style.display = 'none';
+      newsletterSuccess.style.display = 'block';
+    });
+
+    // Parallax scroll on hero
+    function initParallax() {
+      const layers = document.querySelectorAll('.parallax-layer');
+      if (layers.length === 0) return;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (y > 600) return;
+        layers.forEach(layer => {
+          const speed = layer.classList.contains('parallax-slow') ? 0.3
+            : layer.classList.contains('parallax-medium') ? 0.15
+            : layer.classList.contains('parallax-fast') ? 0.05 : 0;
+          layer.style.transform = `translateY(${y * speed}px)`;
+        });
+      }, { passive: true });
+    }
+
+    // 3D tilt on feature cards
+    function init3DTilt() {
+      const cards = document.querySelectorAll('.feature-card, .testimonial-card');
+      if (cards.length === 0) return;
+      cards.forEach(card => {
+        const glow = card.querySelector('.feature-card-glow');
+        card.addEventListener('mousemove', (e) => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rotX = (y - 0.5) * -6;
+          const rotY = (x - 0.5) * 6;
+          card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(10px) scale(1.02)`;
+          if (glow) {
+            glow.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(212,165,116,0.12), transparent 60%)`;
+            glow.style.opacity = '1';
+          }
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+          if (glow) glow.style.opacity = '0';
+        });
+      });
+    }
+
+    // Cursor trail
+    function initCursorTrail() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const count = 3;
+      const dots = [];
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('div');
+        dot.style.cssText = `position:fixed;width:6px;height:6px;border-radius:50%;background:#C4572A;pointer-events:none;z-index:99999;opacity:${0.15 - i * 0.04};transform:translate(-50%,-50%);transition:opacity 0.3s ease;`;
+        if (i > 0) dot.style.transitionDelay = `${i * 30}ms`;
+        document.body.appendChild(dot);
+        dots.push(dot);
+      }
+      let mx = -100, my = -100;
+      const trail = Array(count).fill().map(() => ({ x: -100, y: -100 }));
+      document.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; });
+      function update() {
+        trail[0] = { x: mx, y: my };
+        for (let i = 1; i < count; i++) {
+          trail[i].x += (trail[i - 1].x - trail[i].x) * 0.4;
+          trail[i].y += (trail[i - 1].y - trail[i].y) * 0.4;
+        }
+        for (let i = 0; i < count; i++) dots[i].style.transform = `translate(${trail[i].x}px, ${trail[i].y}px)`;
+        requestAnimationFrame(update);
+      }
+      update();
+    }
+
+    // Reduced motion check
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // IntersectionObserver for scroll animations
+    if (!prefersReducedMotion) {
+      const animateEls = document.querySelectorAll('.fade-up, .feature-card, .step, .testimonial-card, .stat-item');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            const delay = parseInt(el.dataset.delay) || 0;
+            setTimeout(() => el.classList.add('visible'), delay);
+
+            // Trigger counter animation for stat numbers
+            if (el.classList.contains('stat-item')) {
+              const numEl = el.querySelector('.stat-number');
+              if (numEl && numEl.dataset.target) animateCounter(numEl);
+            }
+
+            observer.unobserve(el);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      animateEls.forEach(el => observer.observe(el));
+
+      initParallax();
+      init3DTilt();
+      initCursorTrail();
+    } else {
+      // Make everything visible immediately
+      document.querySelectorAll('.fade-up, .feature-card, .step, .testimonial-card, .stat-item').forEach(el => {
+        el.classList.add('visible');
+      });
+      // Show final stat values
+      document.querySelectorAll('.stat-number').forEach(el => {
+        const target = parseFloat(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        const isDecimal = el.dataset.decimal === 'true';
+        if (isDecimal) {
+          el.textContent = target.toFixed(1) + suffix;
+        } else if (target >= 1000) {
+          el.textContent = (target / 1000) + 'K' + suffix;
+        } else {
+          el.textContent = target + suffix;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

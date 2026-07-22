@@ -34,6 +34,10 @@ const AIRLINE_CHECKIN = {
   "U2": { name: "easyJet", url: "https://www.easyjet.com/en/checkin", color: "#FF6600" },
 };
 
+/**
+ * Render the airline check-in links page with search and airline detection.
+ * @param {Element} container - Page container element
+ */
 export function renderCheckinLinks(container) {
   const dest = (state.trip.destName || "").toLowerCase();
   const fromCode = (state.trip.fromCode || "").toUpperCase();
@@ -108,6 +112,11 @@ export function renderCheckinLinks(container) {
   });
 }
 
+/**
+ * Render the filtered airline list.
+ * @param {Element} container - Page container element
+ * @param {Array<{code: string, name: string, url: string, color: string}>} airlines - Airline list
+ */
 function renderAirlineList(container, airlines) {
   const list = container.querySelector("#airlineList");
   if (!list) return;
@@ -133,6 +142,10 @@ function renderAirlineList(container, airlines) {
 /* ─────────────────────────────────────────────────────────────────────
    2. LOYALTY POINTS TRACKER
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the loyalty points tracker page.
+ * @param {Element} container - Page container element
+ */
 export function renderLoyaltyTracker(container) {
   if (!state.loyalty) state.loyalty = { programs: [] };
   const loyalty = state.loyalty;
@@ -161,6 +174,10 @@ export function renderLoyaltyTracker(container) {
   container.querySelector("#addProgramBtn")?.addEventListener("click", () => showAddProgramModal(container));
 }
 
+/**
+ * Show the modal dialog for adding a loyalty program.
+ * @param {Element} container - Page container element
+ */
 function showAddProgramModal(container) {
   const modal = el(`
     <div class="modal-backdrop active" id="addLoyaltyModal">
@@ -238,6 +255,10 @@ function showAddProgramModal(container) {
   });
 }
 
+/**
+ * Render the loyalty programs grid.
+ * @param {Element} container - Page container element
+ */
 function renderLoyaltyGrid(container) {
   const grid = container.querySelector("#loyaltyGrid");
   if (!grid) return;
@@ -302,6 +323,10 @@ function renderLoyaltyGrid(container) {
   });
 }
 
+/**
+ * Render the loyalty points summary breakdown.
+ * @param {Element} container - Page container element
+ */
 function renderPointsSummary(container) {
   const summary = container.querySelector("#pointsSummary");
   if (!summary) return;
@@ -341,6 +366,10 @@ function renderPointsSummary(container) {
 /* ─────────────────────────────────────────────────────────────────────
    3. TRIP COMPARISON
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the trip comparison page with side-by-side destination analysis.
+ * @param {Element} container - Page container element
+ */
 export function renderTripComparison(container) {
   const trips = state.savedTrips || [];
 
@@ -390,6 +419,11 @@ export function renderTripComparison(container) {
   });
 }
 
+/**
+ * Perform the trip comparison and render results.
+ * @param {Element} container - Page container element
+ * @param {Array<Object>} trips - Saved trips list
+ */
 function performComparison(container, trips) {
   const result = container.querySelector("#comparisonResult");
   if (!result) return;
@@ -445,6 +479,12 @@ function performComparison(container, trips) {
   `;
 }
 
+/**
+ * Get comparison metrics for two destinations.
+ * @param {string} destA - First destination (lowercase)
+ * @param {string} destB - Second destination (lowercase)
+ * @returns {Object} - Comparison data for both sides
+ */
 function getComparisonMetrics(destA, destB) {
   // Cost estimates (per day, moderate budget)
   const costs = {
@@ -474,6 +514,12 @@ function getComparisonMetrics(destA, destB) {
   return { a: getMetrics(destA), b: getMetrics(destB), destA, destB };
 }
 
+/**
+ * Render one side of the comparison table.
+ * @param {Object} metrics - Full comparison metrics
+ * @param {string} side - Side key ('a' or 'b')
+ * @returns {string} - HTML string
+ */
 function renderComparisonColumn(metrics, side) {
   const m = metrics[side];
   return `
@@ -490,6 +536,11 @@ function renderComparisonColumn(metrics, side) {
   `;
 }
 
+/**
+ * Generate a human-readable verdict comparing the two destinations.
+ * @param {Object} metrics - Comparison metrics from getComparisonMetrics
+ * @returns {string} - HTML verdict string
+ */
 function generateVerdict(metrics) {
   const { a, b, destA, destB } = metrics;
   const costDiff = Math.abs(a.daily - b.daily);
@@ -520,6 +571,10 @@ function generateVerdict(metrics) {
 /* ─────────────────────────────────────────────────────────────────────
    4. WEATHER HISTORY
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the weather history page with month selector and chart.
+ * @param {Element} container - Page container element
+ */
 export function renderWeatherHistory(container) {
   container.innerHTML = `
     <div class="page-header">
@@ -559,6 +614,10 @@ export function renderWeatherHistory(container) {
   }
 }
 
+/**
+ * Search and display weather history for a destination and month.
+ * @param {Element} container - Page container element
+ */
 function searchWeatherHistory(container) {
   const result = container.querySelector("#weatherHistoryResult");
   if (!result) return;
@@ -624,6 +683,12 @@ function searchWeatherHistory(container) {
   }
 }
 
+/**
+ * Get historical weather data for a destination and month.
+ * @param {string} dest - Destination name (lowercase)
+ * @param {number} month - Month index (0-11)
+ * @returns {{high: number, low: number, rainfall: number, humidity: number, packingTips: string[]}}
+ */
 function getHistoricalWeather(dest, month) {
   const weatherDB = {
     "singapore": { high: 31, low: 24, rainfall: 150, humidity: 84, packingTips: ["Light cotton clothing", "Umbrella or rain jacket", "Sunscreen SPF 50", "Comfortable sandals"] },
@@ -661,6 +726,10 @@ function getHistoricalWeather(dest, month) {
 /* ─────────────────────────────────────────────────────────────────────
    5. CROWD LEVEL INSIGHTS
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the crowd levels page with attraction search.
+ * @param {Element} container - Page container element
+ */
 export function renderCrowdInsights(container) {
   container.innerHTML = `
     <div class="page-header">
@@ -701,6 +770,10 @@ export function renderCrowdInsights(container) {
   });
 }
 
+/**
+ * Search and display crowd level data for an attraction.
+ * @param {Element} container - Page container element
+ */
 function searchCrowdLevels(container) {
   const result = container.querySelector("#crowdResult");
   if (!result) return;
@@ -758,6 +831,12 @@ function searchCrowdLevels(container) {
   `;
 }
 
+/**
+ * Get simulated crowd data for an attraction on a given date.
+ * @param {string} attraction - Attraction name
+ * @param {string} date - Date string (YYYY-MM-DD)
+ * @returns {{level: number, bestTime: string, peakHours: string, waitTime: string, tip: string, hourly: number[]}}
+ */
 function getCrowdData(attraction, date) {
   const lower = attraction.toLowerCase();
   const dateObj = date ? new Date(date) : new Date();
@@ -811,6 +890,10 @@ function getCrowdData(attraction, date) {
 /* ─────────────────────────────────────────────────────────────────────
    6. TRAVEL FREQUENCY STATS
    ───────────────────────────────────────────────────────────────────── */
+/**
+ * Render the travel frequency stats page with charts and insights.
+ * @param {Element} container - Page container element
+ */
 export function renderTravelFrequency(container) {
   const trips = state.savedTrips || [];
   const currentYear = new Date().getFullYear();
@@ -939,6 +1022,12 @@ export function renderTravelFrequency(container) {
   }
 }
 
+/**
+ * Generate travel insights text based on trip history.
+ * @param {Array<Object>} allTrips - All saved trips
+ * @param {Array<Object>} thisYearTrips - Trips this year
+ * @returns {string} - HTML insights string
+ */
 function getTravelInsights(allTrips, thisYearTrips) {
   if (!allTrips.length) {
     return '<div>📊 Start adding trips to see your travel insights!</div>';

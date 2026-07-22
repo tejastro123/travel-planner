@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service — GetReady</title>
+  <meta name="description" content="GetReady's Terms of Service — the rules and guidelines governing use of our AI-powered travel planning platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Righteous&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #E8600A;
+      --orange-glow: rgba(232, 96, 10, 0.15);
+      --dark: #2E2620;
+      --dark-2: #342C24;
+      --dark-3: #3E362E;
+      --cream: #F0E8DC;
+      --cream-dim: #B8A898;
+      --cream-muted: #7A6A58;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5 { font-family: 'Righteous', cursive; font-weight: 400; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Skip to content */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--orange);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      font-weight: 600;
+      z-index: 10000;
+      transition: top 0.2s;
+    }
+    .skip-link:focus {
+      top: 0;
+      outline: 3px solid var(--dark);
+      outline-offset: 2px;
+    }
+
+    /* ===== NAV ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(240, 232, 220, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: box-shadow 0.3s, padding 0.3s;
+    }
+    .nav.scrolled {
+      box-shadow: 0 2px 24px rgba(46, 38, 32, 0.1);
+      padding: 12px 40px;
+    }
+    .nav-logo {
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--dark);
+    }
+    .nav-logo span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--orange);
+      color: #fff;
+      border-radius: var(--radius);
+      font-size: 1.1rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--dark-3);
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a:not(.nav-cta):hover { color: var(--orange); }
+    .nav-links a:not(.nav-cta)::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--orange);
+      transition: width 0.25s;
+      border-radius: 1px;
+    }
+    .nav-links a:not(.nav-cta):hover::after { width: 100%; }
+    .nav-login {
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      transition: background 0.2s ease;
+    }
+    .nav-login:hover { background: rgba(240,232,220,0.08); }
+    .nav-register {
+      background: rgba(240,232,220,0.08);
+      border: 1px solid rgba(240,232,220,0.12);
+      color: var(--cream) !important;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-weight: 500;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-register:hover {
+      background: rgba(240,232,220,0.12);
+      border-color: rgba(240,232,220,0.2);
+    }
+    .nav-cta {
+      background: var(--dark);
+      color: var(--cream) !important;
+      padding: 10px 24px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--orange); transform: translateY(-1px); }
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--dark);
+      padding: 4px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    main { padding-top: 80px; }
+
+    /* ===== HERO ===== */
+    .terms-hero {
+      padding: 80px 40px 60px;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .terms-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--orange-glow);
+      color: var(--orange);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 24px;
+    }
+    .terms-hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      color: var(--dark);
+      margin-bottom: 20px;
+    }
+    .terms-hero h1 .highlight { color: var(--orange); }
+    .terms-hero .last-updated {
+      font-size: 1rem;
+      color: var(--cream-muted);
+      font-weight: 500;
+    }
+
+    /* ===== TABLE OF CONTENTS ===== */
+    .terms-toc {
+      max-width: 800px;
+      margin: 0 auto 60px;
+      padding: 0 40px;
+    }
+    .toc-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      border: 1px solid rgba(184, 168, 152, 0.15);
+    }
+    .toc-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 20px;
+      color: var(--dark);
+    }
+    .toc-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 40px;
+    }
+    .toc-list li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      color: var(--dark-3);
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+    .toc-list li a:hover {
+      background: var(--orange-glow);
+      color: var(--orange);
+    }
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--orange-glow);
+      color: var(--orange);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ===== TERMS CONTENT ===== */
+    .terms-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 40px 80px;
+    }
+    .terms-section {
+      margin-bottom: 48px;
+    }
+    .terms-section h2 {
+      font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+      color: var(--dark);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--orange-glow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .terms-section p {
+      color: var(--cream-muted);
+      font-size: 1.02rem;
+      line-height: 1.8;
+      margin-bottom: 14px;
+    }
+    .terms-section p:last-child { margin-bottom: 0; }
+    .terms-section ul {
+      margin: 12px 0 14px 20px;
+      color: var(--cream-muted);
+      font-size: 1.02rem;
+      line-height: 1.8;
+    }
+    .terms-section ul li {
+      margin-bottom: 6px;
+    }
+    .terms-section strong {
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    /* ===== CTA ===== */
+    .terms-cta {
+      padding: 40px 40px 80px;
+    }
+    .cta-box {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--dark);
+      border-radius: var(--radius-xl);
+      padding: 56px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(232, 96, 10, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .cta-box h2 {
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      color: var(--cream);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cta-box p {
+      color: var(--cream-dim);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--orange);
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 1rem;
+      transition: background 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .cta-btn:hover { background: #d15509; transform: translateY(-2px); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--dark);
+      color: var(--cream-dim);
+      padding: 64px 40px 32px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand p {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 280px;
+    }
+    .footer-brand .nav-logo { color: var(--cream); }
+    .footer-brand .nav-logo span { background: var(--orange); }
+    .footer-col h4 {
+      font-family: 'Righteous', cursive;
+      font-size: 0.95rem;
+      color: var(--cream);
+      margin-bottom: 16px;
+    }
+    .footer-col a {
+      display: block;
+      font-size: 0.9rem;
+      padding: 4px 0;
+      color: var(--cream-dim);
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--orange); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--dark-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--cream-muted);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-up {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .nav { padding: 14px 24px; }
+      .nav.scrolled { padding: 10px 24px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--cream);
+        justify-content: center;
+        align-items: center;
+        gap: 28px;
+        z-index: 999;
+      }
+      .nav-links.open a {
+        font-size: 1.3rem;
+        color: var(--dark);
+      }
+      .nav-links.open .nav-cta { font-size: 1rem; }
+      .nav-mobile-btn { display: block; z-index: 1001; }
+      .nav-mobile-btn.open { position: fixed; top: 14px; right: 24px; z-index: 1001; }
+
+      .terms-hero { padding: 60px 24px 40px; }
+      .terms-toc { padding: 0 24px 40px; }
+      .toc-list { grid-template-columns: 1fr; }
+      .terms-content { padding: 0 24px 60px; }
+      .terms-cta { padding: 20px 24px 60px; }
+      .cta-box { padding: 40px 28px; }
+      .footer { padding: 48px 24px 24px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    @media (max-width: 600px) {
+      .terms-hero h1 { font-size: 1.9rem; }
+      .toc-card { padding: 24px 20px; }
+      .terms-section h2 { font-size: 1.2rem; flex-wrap: wrap; }
+      .terms-section p { font-size: 0.95rem; }
+      .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+      .footer-brand p { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- NAV -->
+  <nav class="nav" id="navbar">
+    <a href="/landing" class="nav-logo"><span>✈</span> GetReady</a>
+    <div class="nav-links" id="navLinks">
+      <a href="/landing#features">Features</a>
+      <a href="/landing#how-it-works">How It Works</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/login" class="nav-login">Log In</a>
+      <a href="/register" class="nav-register">Sign Up</a>
+      <a href="/home" class="nav-cta">Launch App</a>
+    </div>
+    <button class="nav-mobile-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section class="terms-hero fade-up">
+      <div class="terms-hero-badge">Legal · Terms of Service</div>
+      <h1>Terms of <span class="highlight">Service</span></h1>
+      <p class="last-updated">Last updated: July 22, 2026</p>
+    </section>
+
+    <!-- TABLE OF CONTENTS -->
+    <nav class="terms-toc fade-up" aria-label="Table of contents">
+      <div class="toc-card">
+        <h2>What's Inside</h2>
+        <ol class="toc-list">
+          <li><a href="#acceptance"><span class="toc-num">1</span> Acceptance of Terms</a></li>
+          <li><a href="#service"><span class="toc-num">2</span> Description of Service</a></li>
+          <li><a href="#account"><span class="toc-num">3</span> Account Registration</a></li>
+          <li><a href="#responsibilities"><span class="toc-num">4</span> User Responsibilities</a></li>
+          <li><a href="#payment"><span class="toc-num">5</span> Payment &amp; Subscriptions</a></li>
+          <li><a href="#ip"><span class="toc-num">6</span> Intellectual Property</a></li>
+          <li><a href="#liability"><span class="toc-num">7</span> Limitation of Liability</a></li>
+          <li><a href="#termination"><span class="toc-num">8</span> Termination</a></li>
+          <li><a href="#disputes"><span class="toc-num">9</span> Dispute Resolution</a></li>
+          <li><a href="#general"><span class="toc-num">10</span> General Provisions</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- TERMS CONTENT -->
+    <div class="terms-content">
+
+      <!-- 1. Acceptance of Terms -->
+      <section class="terms-section fade-up" id="acceptance">
+        <h2><span class="section-num">1</span> Acceptance of Terms</h2>
+        <p>By accessing or using the GetReady platform, including our website, mobile applications, and any related services (collectively, the "Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to all of these Terms, you may not access or use the Service.</p>
+        <p>You must be at least 13 years of age to use the Service. By creating an account or using GetReady, you represent and warrant that you are at least 13 years old and have the legal capacity to enter into a binding agreement. If you are under 18, you represent that you have obtained parental or guardian consent to use the Service.</p>
+        <p>We reserve the right to modify these Terms at any time. When we make material changes, we will notify you via email or through a prominent notice on the Service at least 30 days before the changes take effect. Your continued use of the Service after such changes constitutes your acceptance of the updated Terms.</p>
+      </section>
+
+      <!-- 2. Description of Service -->
+      <section class="terms-section fade-up" id="service">
+        <h2><span class="section-num">2</span> Description of Service</h2>
+        <p>GetReady is an AI-powered travel planning platform that helps users create personalized itineraries, discover destinations, and organize trip logistics. Our Service uses artificial intelligence and machine learning algorithms to generate travel recommendations, itinerary suggestions, and booking guidance based on your preferences and input.</p>
+        <p>The Service is provided on an <strong>"as is"</strong> and <strong>"as available"</strong> basis. While we strive to provide accurate and helpful travel information, AI-generated suggestions, recommendations, and itineraries are not guaranteed to be complete, error-free, or suitable for every traveler. You are solely responsible for verifying all travel information, including visa requirements, health and safety advisories, pricing accuracy, and availability before making any travel arrangements.</p>
+        <p>GetReady does not act as a travel agency, booking agent, or insurance provider. We do not directly sell travel products or services. Any bookings you make through third-party links or integrations are governed by those third parties' own terms and conditions.</p>
+      </section>
+
+      <!-- 3. Account Registration -->
+      <section class="terms-section fade-up" id="account">
+        <h2><span class="section-num">3</span> Account Registration</h2>
+        <p>To access certain features of the Service, you must create an account. You agree to provide accurate, current, and complete information during the registration process and to keep your account information up to date. You are responsible for safeguarding your account credentials and for all activities that occur under your account.</p>
+        <p>You may maintain only <strong>one active account</strong> on GetReady. Duplicate accounts created to circumvent usage limits, pricing tiers, or other restrictions will be suspended or terminated without notice. If you believe someone has accessed your account without authorization, you must notify us immediately at support@getready.app.</p>
+        <p>You are solely responsible for maintaining the confidentiality of your password and account access. GetReady will not be liable for any loss or damage arising from your failure to secure your account. We reserve the right to suspend or terminate accounts that we reasonably believe have been compromised or are being used in violation of these Terms.</p>
+      </section>
+
+      <!-- 4. User Responsibilities -->
+      <section class="terms-section fade-up" id="responsibilities">
+        <h2><span class="section-num">4</span> User Responsibilities</h2>
+        <p>You agree to use the Service only for lawful purposes and in compliance with all applicable local, state, national, and international laws and regulations. You will not use the Service to engage in any activity that disrupts, damages, or interferes with the Service or its underlying infrastructure.</p>
+        <p>The following activities are strictly prohibited:</p>
+        <ul>
+          <li>Scraping, crawling, or using automated tools to extract data from the Service without our express written consent.</li>
+          <li>Uploading or transmitting viruses, malware, or any code of a destructive nature.</li>
+          <li>Attempting to gain unauthorized access to any part of the Service, other user accounts, or connected systems and networks.</li>
+          <li>Using the Service to generate, store, or distribute content that is harmful, abusive, harassing, defamatory, or otherwise objectionable.</li>
+          <li>Impersonating any person or entity, or misrepresenting your affiliation with any person or entity.</li>
+          <li>Reselling, sublicensing, or redistributing the Service or any content obtained through the Service without prior written permission.</li>
+        </ul>
+        <p>We reserve the right to investigate and take appropriate action against anyone who violates these provisions, including suspension or termination of access to the Service and referral to law enforcement authorities.</p>
+      </section>
+
+      <!-- 5. Payment & Subscriptions -->
+      <section class="terms-section fade-up" id="payment">
+        <h2><span class="section-num">5</span> Payment &amp; Subscriptions</h2>
+        <p>GetReady offers both free and paid subscription tiers. The Pro plan provides access to premium features including advanced AI itinerary generation, unlimited trip saves, priority support, and offline access. Pricing details are available on our <a href="/pricing" style="color: var(--orange); font-weight: 600;">Pricing page</a>.</p>
+        <p>Paid subscriptions are billed in advance on a monthly or annual basis through our payment processor, Stripe. By subscribing, you authorize us to charge your selected payment method on a recurring basis until you cancel. All fees are non-refundable except as expressly stated in these Terms or required by applicable law.</p>
+        <p>You may cancel your subscription at any time through your account settings. Cancellation takes effect at the end of the current billing period, and you will retain access to premium features until that date. We do not provide partial refunds for unused portions of a billing cycle. If you cancel and then resubscribe, your previous settings and trip data will be restored.</p>
+        <p>We reserve the right to change our pricing at any time. If we increase the price of your subscription tier, we will provide at least 60 days' advance notice. Continued use of the Service after a price change constitutes acceptance of the new pricing. If you do not agree to the new price, you may cancel your subscription before the change takes effect.</p>
+      </section>
+
+      <!-- 6. Intellectual Property -->
+      <section class="terms-section fade-up" id="ip">
+        <h2><span class="section-num">6</span> Intellectual Property</h2>
+        <p>All content, features, and functionality of the Service — including but not limited to text, graphics, logos, icons, images, audio clips, video content, data compilations, software, and the design and arrangement thereof — are the exclusive property of GetReady or its licensors and are protected by United States and international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws.</p>
+        <p><strong>You retain full ownership of all trip data, itineraries, and personal content you create or upload through the Service.</strong> By using GetReady, you grant us a limited, non-exclusive, worldwide license to host, store, process, and display your content solely for the purpose of providing and improving the Service. This license terminates when you delete your account or content, except where retention is required by law or for legitimate backup purposes.</p>
+        <p>You may not copy, modify, distribute, sell, or lease any part of the Service or its content without our express written permission. Reverse engineering, decompiling, or disassembling any software associated with the Service is strictly prohibited.</p>
+      </section>
+
+      <!-- 7. Limitation of Liability -->
+      <section class="terms-section fade-up" id="liability">
+        <h2><span class="section-num">7</span> Limitation of Liability</h2>
+        <p>To the maximum extent permitted by applicable law, GetReady, its officers, directors, employees, agents, and affiliates shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of profits, data, use, goodwill, or other intangible losses resulting from your access to, use of, or inability to access or use the Service.</p>
+        <p>In no event shall our total aggregate liability to you for all claims arising from or relating to the Service exceed the greater of <strong>(a) the amount you paid to GetReady in the twelve (12) months immediately preceding the event giving rise to the claim</strong> or <strong>(b) one hundred U.S. dollars ($100)</strong>.</p>
+        <p>Travel inherently involves risk. GetReady is not responsible for any injury, loss, damage, delay, or inconvenience arising from your reliance on AI-generated itineraries, third-party bookings, or information provided through the Service. You are solely responsible for your travel decisions and for obtaining appropriate travel insurance.</p>
+        <p>Some jurisdictions do not allow the exclusion or limitation of certain warranties or liabilities, so some of the above limitations may not apply to you. In such cases, our liability will be limited to the fullest extent permitted by applicable law.</p>
+      </section>
+
+      <!-- 8. Termination -->
+      <section class="terms-section fade-up" id="termination">
+        <h2><span class="section-num">8</span> Termination</h2>
+        <p>We may suspend or terminate your access to the Service at any time, with or without cause, and with or without notice. Grounds for termination include, but are not limited to, violation of these Terms, fraudulent or illegal activity, behavior that threatens other users or the integrity of the Service, and non-payment of subscription fees.</p>
+        <p>You may delete your account at any time by navigating to your account settings and following the deletion process, or by contacting us at support@getready.app. Upon account deletion, your personal data will be processed in accordance with our <a href="/privacy" style="color: var(--orange); font-weight: 600;">Privacy Policy</a>. Some data may be retained for legal, compliance, or legitimate business purposes as described therein.</p>
+        <p>Upon termination, all rights and licenses granted to you under these Terms will immediately cease. Sections of these Terms that by their nature should survive termination — including intellectual property, limitation of liability, dispute resolution, and general provisions — will survive termination.</p>
+      </section>
+
+      <!-- 9. Dispute Resolution -->
+      <section class="terms-section fade-up" id="disputes">
+        <h2><span class="section-num">9</span> Dispute Resolution</h2>
+        <p><strong>Binding Arbitration.</strong> Any dispute, claim, or controversy arising out of or relating to these Terms or the Service shall be resolved through final and binding arbitration, rather than in court, except for claims that qualify for small claims court. Arbitration shall be conducted by the American Arbitration Association (AAA) under its Consumer Arbitration Rules.</p>
+        <p><strong>Class Action Waiver.</strong> You agree that any arbitration or proceeding shall be limited to the dispute between you and GetReady individually. To the fullest extent permitted by law, you waive any right to participate in a class action lawsuit or class-wide arbitration against GetReady. The arbitrator's decision shall be final and binding and may be entered as a judgment in any court of competent jurisdiction.</p>
+        <p><strong>Opt-Out.</strong> You may opt out of the arbitration and class action waiver provisions by sending written notice to legal@getready.app within 30 days of first accepting these Terms. The notice must include your name, account email, and a statement that you wish to opt out.</p>
+        <p><strong>Governing Law.</strong> These Terms shall be governed by and construed in accordance with the laws of the <strong>State of California, United States of America</strong>, without regard to its conflict of law provisions. Any legal proceedings that are not subject to arbitration shall be brought exclusively in the federal or state courts located in San Francisco County, California.</p>
+      </section>
+
+      <!-- 10. General Provisions -->
+      <section class="terms-section fade-up" id="general">
+        <h2><span class="section-num">10</span> General Provisions</h2>
+        <p><strong>Entire Agreement.</strong> These Terms, together with our Privacy Policy and any additional terms applicable to specific features or services, constitute the entire agreement between you and GetReady regarding the Service and supersede all prior and contemporaneous agreements, proposals, or representations, whether oral or written.</p>
+        <p><strong>Severability.</strong> If any provision of these Terms is held to be unenforceable or invalid by a court of competent jurisdiction, such provision shall be modified to the minimum extent necessary to make it enforceable, and the remaining provisions shall continue in full force and effect.</p>
+        <p><strong>Waiver.</strong> The failure of GetReady to enforce any right or provision of these Terms shall not constitute a waiver of such right or provision. Any waiver of any provision of these Terms will be effective only if in writing and signed by an authorized representative of GetReady.</p>
+        <p><strong>Assignment.</strong> You may not assign or transfer these Terms or any rights or obligations hereunder without our prior written consent. GetReady may freely assign or transfer these Terms without restriction, including in connection with a merger, acquisition, or sale of all or substantially all of its assets.</p>
+        <p><strong>Force Majeure.</strong> GetReady shall not be liable for any failure or delay in performance arising out of causes beyond our reasonable control, including but not limited to natural disasters, pandemics, war, terrorism, labor disputes, government actions, or failures of third-party services.</p>
+        <p><strong>Accessibility.</strong> We are committed to making the Service accessible to all users. If you encounter any accessibility barriers, please contact us at support@getready.app so we can address your needs.</p>
+        <p>For questions about these Terms, please contact us at <strong style="color: var(--orange);">legal@getready.app</strong>.</p>
+      </section>
+
+    </div>
+
+    <!-- CTA -->
+    <section class="terms-cta">
+      <div class="cta-box fade-up">
+        <h2>Questions About Our Terms?</h2>
+        <p>Our team is here to help. Reach out anytime and we'll get back to you within 24 hours.</p>
+        <a href="/contact" class="cta-btn">Contact Us →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="/landing" class="nav-logo"><span>✈</span> GetReady</a>
+        <p>Your AI-powered travel companion. Plan smarter, travel better, explore further.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="/landing#features">Features</a>
+        <a href="/landing#how-it-works">How It Works</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/changelog">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/careers">Careers</a>
+        <a href="/press">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="/help">Help Center</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 GetReady Trip Planner. All rights reserved.</span>
+      <span>Made with ✈️ for travelers everywhere</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Navbar scroll shadow
+      var navbar = document.getElementById('navbar');
+      function handleScroll() {
+        navbar.classList.toggle('scrolled', window.scrollY > 16);
+      }
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+
+      // Mobile menu toggle
+      var menuBtn = document.getElementById('menuBtn');
+      var navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', function () {
+        var isOpen = navLinks.classList.toggle('open');
+        menuBtn.classList.toggle('open');
+        menuBtn.textContent = isOpen ? '✕' : '☰';
+        menuBtn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Toggle menu');
+      });
+      navLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          navLinks.classList.remove('open');
+          menuBtn.classList.remove('open');
+          menuBtn.textContent = '☰';
+          menuBtn.setAttribute('aria-label', 'Toggle menu');
+        });
+      });
+
+      // Smooth scroll for TOC links (offset for fixed nav)
+      document.querySelectorAll('.toc-list a').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          var href = this.getAttribute('href');
+          if (href && href.charAt(0) === '#') {
+            e.preventDefault();
+            var target = document.getElementById(href.slice(1));
+            if (target) {
+              var offset = 100;
+              var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+              window.scrollTo({ top: top, behavior: 'smooth' });
+            }
+          }
+        });
+      });
+
+      // IntersectionObserver for fade-up animations
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.fade-up').forEach(function (el) {
+          observer.observe(el);
+        });
+      } else {
+        document.querySelectorAll('.fade-up').forEach(function (el) {
+          el.classList.add('visible');
+        });
+      }
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.fade-up').forEach(function (el) {
+          el.classList.add('visible');
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

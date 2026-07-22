@@ -166,6 +166,9 @@ function openPalette() {
   });
 }
 
+/**
+ * Register the keyboard shortcut (⌘K/Ctrl+K) to open the command palette.
+ */
 export function registerCommandPalette() {
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -189,6 +192,9 @@ let undoStack = [];
 let redoStack = [];
 let undoEnabled = true;
 
+/**
+ * Capture a snapshot of the current itinerary for undo/redo.
+ */
 export function captureSnapshot() {
   if (!undoEnabled) return;
   const snapshot = JSON.stringify(state.itinerary);
@@ -198,6 +204,10 @@ export function captureSnapshot() {
   updateUndoUI();
 }
 
+/**
+ * Undo the last itinerary change.
+ * @returns {boolean} - Whether undo was performed
+ */
 export function undoItinerary() {
   if (!undoStack.length) { showToast("Nothing to undo", "info"); return; }
   const current = JSON.stringify(state.itinerary);
@@ -210,6 +220,10 @@ export function undoItinerary() {
   return true;
 }
 
+/**
+ * Redo a previously undone itinerary change.
+ * @returns {boolean} - Whether redo was performed
+ */
 export function redoItinerary() {
   if (!redoStack.length) { showToast("Nothing to redo", "info"); return; }
   const current = JSON.stringify(state.itinerary);
@@ -229,6 +243,9 @@ function updateUndoUI() {
   if (redoBtn) redoBtn.style.opacity = redoStack.length ? "1" : "0.3";
 }
 
+/**
+ * Register keyboard shortcuts for undo (Ctrl+Z) and redo (Ctrl+Shift+Z / Ctrl+Y).
+ */
 export function registerUndoRedo() {
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
@@ -353,6 +370,9 @@ const FALLBACK_LOCALE = "en";
 export { locales };
 let currentLocale = FALLBACK_LOCALE;
 
+/**
+ * Detect user locale from localStorage or browser language.
+ */
 export function detectLocale() {
   const stored = localStorage.getItem("getready-locale");
   if (stored && locales[stored]) { currentLocale = stored; return; }
@@ -360,6 +380,10 @@ export function detectLocale() {
   if (locales[browser]) currentLocale = browser;
 }
 
+/**
+ * Set the active locale and persist preference.
+ * @param {string} locale - Locale code (en|fr|es|hi|id|ja)
+ */
 export function setLocale(locale) {
   if (!locales[locale]) return;
   currentLocale = locale;
@@ -367,14 +391,27 @@ export function setLocale(locale) {
   applyLocale();
 }
 
+/**
+ * Get the current active locale code.
+ * @returns {string} - Current locale code
+ */
 export function getLocale() { return currentLocale; }
 
+/**
+ * Translate a key to the current locale.
+ * @param {string} key - Translation key
+ * @returns {string} - Translated string or key as fallback
+ */
 export function t(key) {
   return locales[currentLocale]?.[key] || locales[FALLBACK_LOCALE]?.[key] || key;
 }
 
 let localeWatchers = [];
 
+/**
+ * Register a callback invoked when the locale changes.
+ * @param {Function} fn - Callback receiving the new locale code
+ */
 export function onLocaleChange(fn) {
   localeWatchers.push(fn);
 }
@@ -395,6 +432,9 @@ function applyLocale() {
    ACCESSIBILITY — Skip link, high contrast, ARIA
    ═══════════════════════════════════════════════════════════════════ */
 
+/**
+ * Add a skip-to-main-content link for keyboard accessibility.
+ */
 export function addSkipLink() {
   if ($("#skipLink")) return;
   const skip = document.createElement("a");
@@ -405,6 +445,9 @@ export function addSkipLink() {
   document.body.prepend(skip);
 }
 
+/**
+ * Add a floating high-contrast toggle button to the page.
+ */
 export function addHighContrastToggle() {
   if ($("#hcToggle")) return;
   const btn = document.createElement("button");
@@ -425,18 +468,27 @@ export function addHighContrastToggle() {
   document.body.appendChild(btn);
 }
 
+/**
+ * Toggle high contrast mode on/off.
+ */
 export function toggleHighContrast() {
   const active = document.body.classList.toggle("high-contrast");
   localStorage.setItem("getready-high-contrast", active ? "true" : "");
   showToast(active ? "High contrast enabled" : "High contrast disabled");
 }
 
+/**
+ * Load the high contrast preference from localStorage and apply it.
+ */
 export function loadHighContrastPref() {
   if (localStorage.getItem("getready-high-contrast") === "true") {
     document.body.classList.add("high-contrast");
   }
 }
 
+/**
+ * Add focus trapping for modal dialogs to maintain keyboard accessibility.
+ */
 export function addFocusTraps() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
@@ -548,10 +600,18 @@ const tripTemplates = {
   },
 };
 
+/**
+ * Get the list of available trip templates.
+ * @returns {Array<{id: string, name: string, desc: string, trip: Object, itinerary: Object}>}
+ */
 export function getTemplates() {
   return Object.entries(tripTemplates).map(([id, tpl]) => ({ id, ...tpl }));
 }
 
+/**
+ * Apply a trip template to the current state.
+ * @param {string} templateId - Template identifier (weekend|business|family)
+ */
 export function applyTemplate(templateId) {
   const tpl = tripTemplates[templateId];
   if (!tpl) { showToast("Template not found", "error"); return; }
@@ -588,6 +648,9 @@ export function applyTemplate(templateId) {
   showToast(`Applied "${tpl.name}" template! Edit dates in Trip Setup.`);
 }
 
+/**
+ * Show the template picker modal dialog.
+ */
 export function showTemplatePicker() {
   const templates = getTemplates();
   const modal = el(`
@@ -632,6 +695,12 @@ export function showTemplatePicker() {
    DRAG-AND-DROP FILE UPLOAD for Document Vault
    ═══════════════════════════════════════════════════════════════════ */
 
+/**
+ * Enable drag-and-drop file upload on a drop zone element.
+ * @param {Element} zone - Drop zone DOM element
+ * @param {Function} onFile - Callback receiving each dropped File
+ * @returns {Function} - Cleanup function to remove event listeners
+ */
 export function enableDragDrop(zone, onFile) {
   if (!zone) return;
   zone.setAttribute("aria-label", "Drop files here or click to upload");
@@ -691,6 +760,9 @@ function exportTripJSON() {
    INIT — Call from app.js
    ═══════════════════════════════════════════════════════════════════ */
 
+/**
+ * Initialize all polish/quality-of-life features: locale, i18n, a11y, command palette, undo/redo.
+ */
 export function initPolish() {
   detectLocale();
   loadHighContrastPref();

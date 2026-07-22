@@ -78,3 +78,10 @@ class AIDayPlan(BaseModel):
 
 class AIItineraryResponse(BaseModel):
     days: List[AIDayPlan]
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    password: str
